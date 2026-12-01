@@ -15,7 +15,7 @@
       overflow-x: hidden;
     }
     .glass-panel {
-      background: rgba(255, 255, 255, 0.93);
+      background: rgba(255, 255, 255, 0.94);
       backdrop-filter: blur(16px);
       border: 1px solid rgba(255, 255, 255, 0.95);
     }
@@ -29,28 +29,13 @@
     .btn-emerald { background: linear-gradient(135deg, #10b981 0%, #059669 100%); }
     .btn-rose { background: linear-gradient(135deg, #f43f5e 0%, #e11d48 100%); }
 
-    /* ================= CUSTOM PLAYFUL ANIMATIONS ================= */
-    @keyframes floatSlow {
-      0%, 100% { transform: translateY(0px) rotate(0deg); }
-      50% { transform: translateY(-10px) rotate(3deg); }
-    }
-    @keyframes bounceJoy {
-      0%, 100% { transform: translateY(0) scale(1); }
-      50% { transform: translateY(-8px) scale(1.06); }
-    }
-    @keyframes driveCamper {
-      0% { transform: translateX(-120%); }
-      100% { transform: translateX(115vw); }
-    }
-    @keyframes flyPlane {
-      0% { transform: translate(-10%, 10px) rotate(-5deg); }
-      50% { transform: translate(50vw, -18px) rotate(4deg); }
-      100% { transform: translate(110vw, -5px) rotate(-3deg); }
-    }
-    @keyframes wiggle {
-      0%, 100% { transform: rotate(-6deg); }
-      50% { transform: rotate(6deg); }
-    }
+    /* Animations */
+    @keyframes floatSlow { 0%, 100% { transform: translateY(0px) rotate(0deg); } 50% { transform: translateY(-10px) rotate(3deg); } }
+    @keyframes bounceJoy { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-8px) scale(1.06); } }
+    @keyframes driveCamper { 0% { transform: translateX(-120%); } 100% { transform: translateX(115vw); } }
+    @keyframes flyPlane { 0% { transform: translate(-10%, 10px) rotate(-5deg); } 50% { transform: translate(50vw, -18px) rotate(4deg); } 100% { transform: translate(110vw, -5px) rotate(-3deg); } }
+    @keyframes wiggle { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(6deg); } }
+    @keyframes popIn { 0% { transform: scale(0.7) translateY(20px); opacity: 0; } 100% { transform: scale(1) translateY(0); opacity: 1; } }
     @keyframes spinner { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
 
     .anim-float { animation: floatSlow 3.5s ease-in-out infinite; }
@@ -58,24 +43,88 @@
     .anim-wiggle { animation: wiggle 2s ease-in-out infinite; }
     .anim-plane { animation: flyPlane 18s linear infinite; }
     .anim-camper { animation: driveCamper 22s linear infinite; }
+    .anim-pop { animation: popIn 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
     .loader { border-top-color: #ec4899; animation: spinner 0.7s linear infinite; }
     .card-spring { transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1); }
-    .card-spring:hover { transform: translateY(-6px) scale(1.015); }
+    .card-spring:hover { transform: translateY(-5px) scale(1.01); }
+
+    /* Boarding Pass Ticket Cutout Effect */
+    .ticket-notch-left, .ticket-notch-right {
+      position: absolute;
+      width: 24px;
+      height: 24px;
+      background: rgba(30, 27, 75, 0.75);
+      border-radius: 9999px;
+      top: 66%;
+      transform: translateY(-50%);
+    }
+    .ticket-notch-left { left: -12px; }
+    .ticket-notch-right { right: -12px; }
   </style>
 </head>
 <body class="text-slate-800">
 
-  <!-- Loading Overlay with Animated Mascot -->
+  <!-- Loading Overlay -->
   <div id="loading" class="fixed inset-0 bg-indigo-950/65 backdrop-blur-md z-50 flex flex-col items-center justify-center hidden">
     <div class="text-5xl anim-bounce-joy mb-2">🧳✈️</div>
     <div class="loader rounded-full border-4 border-t-4 border-white/30 h-12 w-12 mb-3 shadow-lg"></div>
     <p class="text-white text-sm font-extrabold tracking-wide">กำลังจัดกระเป๋า & ซิงค์ข้อมูล...</p>
   </div>
 
+  <!-- ==================== 1A: BOARDING PASS WELCOME POP-UP ==================== -->
+  <div id="welcomeTicketModal" class="fixed inset-0 bg-indigo-950/75 backdrop-blur-md z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-3xl max-w-sm w-full shadow-2xl overflow-hidden relative anim-pop">
+      <!-- Top Ticket Header -->
+      <div class="btn-vibrant p-5 text-white relative">
+        <div class="flex justify-between items-center">
+          <span class="text-[11px] font-extrabold tracking-widest uppercase bg-black/20 px-2.5 py-0.5 rounded-full">VIP BOARDING PASS</span>
+          <span class="text-2xl anim-wiggle">✈️</span>
+        </div>
+        <h2 class="text-xl font-extrabold mt-2">ยินดีต้อนรับสู่ GroupSync!</h2>
+        <p class="text-xs text-white/90">บัตรผ่านสำหรับออกเดินทางและร่วมกิจกรรม</p>
+      </div>
+
+      <!-- Ticket Body -->
+      <div class="p-6 space-y-4 relative">
+        <div class="grid grid-cols-2 gap-3 text-xs">
+          <div>
+            <p class="text-[10px] font-bold text-slate-400 uppercase">ผู้โดยสาร (PASSENGER)</p>
+            <p id="ticketUserName" class="font-extrabold text-sm text-slate-900 mt-0.5">-</p>
+          </div>
+          <div>
+            <p class="text-[10px] font-bold text-slate-400 uppercase">สิทธิ์การใช้งาน (CLASS)</p>
+            <span id="ticketUserRole" class="inline-block mt-0.5 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800">-</span>
+          </div>
+          <div>
+            <p class="text-[10px] font-bold text-slate-400 uppercase">รหัสสมาชิก (MEMBER ID)</p>
+            <p id="ticketUserId" class="font-bold text-indigo-600 mt-0.5">-</p>
+          </div>
+          <div>
+            <p class="text-[10px] font-bold text-slate-400 uppercase">วันที่เช็กอิน (DATE)</p>
+            <p id="ticketDate" class="font-bold text-slate-700 mt-0.5">-</p>
+          </div>
+        </div>
+
+        <!-- Perforated Divider Line -->
+        <div class="border-t-2 border-dashed border-slate-200 my-3 relative"></div>
+        <div class="ticket-notch-left"></div>
+        <div class="ticket-notch-right"></div>
+
+        <!-- Barcode & Action Button -->
+        <div class="text-center pt-1">
+          <div class="font-mono text-xs tracking-[0.35em] text-slate-400 select-none mb-3">
+            |||| ||| || |||| ||| ||||
+          </div>
+          <button onclick="closeWelcomeTicket()" class="w-full btn-vibrant text-white font-extrabold py-3.5 rounded-2xl shadow-lg shadow-pink-500/30 text-sm">
+            ✂️ ฉีกตั๋ว & ออกเดินทางเลย!
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- ==================== SCREEN 1: AUTHENTICATION (LOGIN & REGISTER) ==================== -->
   <div id="authScreen" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-violet-600 via-fuchsia-600 to-amber-500 relative overflow-hidden">
-    
-    <!-- Floating Playful Travel & Sport Characters in Background -->
     <div class="absolute top-12 left-8 text-5xl opacity-40 anim-float pointer-events-none select-none">🏝️</div>
     <div class="absolute top-24 right-12 text-5xl opacity-40 anim-wiggle pointer-events-none select-none">🏸</div>
     <div class="absolute bottom-16 left-12 text-5xl opacity-40 anim-bounce-joy pointer-events-none select-none">🏕️</div>
@@ -84,18 +133,8 @@
 
     <div class="glass-panel rounded-3xl max-w-md w-full p-7 shadow-2xl relative z-10">
       <div class="text-center mb-5">
-        <!-- Cute Animated Mascot SVG -->
         <div class="inline-flex items-center justify-center w-20 h-20 rounded-3xl btn-vibrant text-white shadow-xl shadow-pink-500/30 mb-3 anim-bounce-joy">
-          <svg class="w-12 h-12" viewBox="0 0 64 64" fill="none">
-            <circle cx="32" cy="34" r="20" fill="#FFE4E6"/>
-            <circle cx="25" cy="31" r="2.8" fill="#1E1B4B"/>
-            <circle cx="39" cy="31" r="2.8" fill="#1E1B4B"/>
-            <path d="M26 39C28.5 42.5 35.5 42.5 38 39" stroke="#E11D48" stroke-width="3" stroke-linecap="round"/>
-            <path d="M16 22L32 10L48 22H16Z" fill="#FBBF24"/>
-            <rect x="13" y="21" width="38" height="4" rx="2" fill="#F59E0B"/>
-            <circle cx="21" cy="36" r="3" fill="#FDA4AF" opacity="0.7"/>
-            <circle cx="43" cy="36" r="3" fill="#FDA4AF" opacity="0.7"/>
-          </svg>
+          <span class="text-4xl">🧳</span>
         </div>
         <h1 class="text-2xl font-extrabold bg-gradient-to-r from-violet-600 via-pink-600 to-amber-600 bg-clip-text text-transparent">
           GroupSync Fun Trip!
@@ -103,7 +142,6 @@
         <p class="text-xs text-slate-500 mt-1">ชวนแก๊งเพื่อน จัดทริป ตีแบด & หารเงินแบบไร้ดราม่า</p>
       </div>
 
-      <!-- Auth Tabs -->
       <div class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1.5 rounded-2xl mb-5">
         <button type="button" onclick="switchAuthTab('login')" id="tabBtn-login" class="py-2.5 text-xs font-extrabold rounded-xl bg-white text-violet-700 shadow-sm transition">
           🔑 เข้าสู่ระบบ (Login)
@@ -127,7 +165,6 @@
           ออกเดินทางเลย 🚀
         </button>
 
-        <!-- 1-Click Demo Login -->
         <div class="pt-4 border-t border-slate-200/70">
           <p class="text-[11px] font-bold text-slate-400 text-center uppercase tracking-wider mb-2.5">ทดลองเข้าใช้งานด่วนตามสิทธิ์ (1-Click Demo)</p>
           <div class="grid grid-cols-3 gap-2 text-xs">
@@ -148,16 +185,16 @@
       <div id="authForm-register" class="space-y-3.5 text-sm hidden">
         <div>
           <label class="block text-xs font-bold text-slate-600 mb-1">ชื่อเล่น / ชื่อที่จะแสดงในกลุ่ม *</label>
-          <input type="text" id="regName" placeholder="เช่น มายด์, บอส (สายแบด)" class="w-full bg-white border border-slate-200 rounded-xl px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-violet-500">
+          <input type="text" id="regName" placeholder="เช่น มายด์, บอส (สายแบด)" class="w-full bg-white border border-slate-200 rounded-xl px-4 py-2.5">
         </div>
         <div class="grid grid-cols-2 gap-2">
           <div>
             <label class="block text-xs font-bold text-slate-600 mb-1">ตั้ง Username *</label>
-            <input type="text" id="regUsername" placeholder="เช่น mind99" class="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 focus:outline-none focus:ring-2 focus:ring-violet-500">
+            <input type="text" id="regUsername" placeholder="เช่น mind99" class="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2.5">
           </div>
           <div>
             <label class="block text-xs font-bold text-slate-600 mb-1">ตั้ง Password *</label>
-            <input type="password" id="regPassword" placeholder="••••••" class="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 focus:outline-none focus:ring-2 focus:ring-violet-500">
+            <input type="password" id="regPassword" placeholder="••••••" class="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2.5">
           </div>
         </div>
         <div>
@@ -172,7 +209,7 @@
           <input type="text" id="regPromptPay" placeholder="เช่น 0812345678" class="w-full bg-white border border-slate-200 rounded-xl px-4 py-2.5">
         </div>
         <button onclick="handleRegister()" class="w-full btn-cyan text-white font-extrabold py-3.5 rounded-xl shadow-lg shadow-blue-500/30 mt-2">
-          ยืนยันการลงทะเบียน & เข้าใช้งาน ✨
+          ยืนยันการลงทะเบียน & รับตั๋ว ✨
         </button>
       </div>
     </div>
@@ -181,7 +218,7 @@
   <!-- ==================== SCREEN 2: MAIN APPLICATION ==================== -->
   <div id="mainApp" class="hidden pb-24">
     
-    <!-- Top Rainbow Header -->
+    <!-- Top Header -->
     <header class="bg-gradient-to-r from-violet-950 via-fuchsia-950 to-indigo-950 text-white sticky top-0 z-40 shadow-xl border-b border-white/10">
       <div class="max-w-5xl mx-auto px-4 py-3.5 flex flex-wrap justify-between items-center gap-2">
         <div class="flex items-center gap-3">
@@ -194,7 +231,6 @@
           </div>
         </div>
 
-        <!-- Navigation Menu -->
         <div class="flex items-center gap-2 text-xs">
           <button onclick="switchMainPage('page-events')" id="menu-events" class="nav-btn btn-vibrant text-white px-3.5 py-2 rounded-xl font-extrabold shadow">
             🎉 กิจกรรม & หารเงิน
@@ -206,7 +242,6 @@
             🛡️ Admin
           </button>
 
-          <!-- Notification Bell -->
           <div class="relative">
             <button onclick="toggleNotifDropdown()" class="bg-white/15 hover:bg-white/25 p-2 rounded-xl relative transition">
               🔔
@@ -230,7 +265,7 @@
 
     <main class="max-w-5xl mx-auto px-4 pt-6">
 
-      <!-- ==================== PAGE A: DASHBOARD สรุปผล ==================== -->
+      <!-- ==================== PAGE A: DASHBOARD ==================== -->
       <div id="page-dashboard" class="main-page hidden space-y-6">
         <div>
           <h2 class="text-2xl font-extrabold bg-gradient-to-r from-violet-700 to-pink-600 bg-clip-text text-transparent">📊 Dashboard สรุปผลภาพรวม</h2>
@@ -238,25 +273,21 @@
         </div>
 
         <div class="grid grid-cols-2 md:grid-cols-4 gap-3.5">
-          <div class="bg-gradient-to-br from-violet-600 to-indigo-600 text-white p-4 rounded-3xl shadow-lg shadow-indigo-500/25">
+          <div class="bg-gradient-to-br from-violet-600 to-indigo-600 text-white p-4 rounded-3xl shadow-lg">
             <p class="text-xs opacity-90 font-semibold">กิจกรรมทั้งหมด</p>
             <h3 id="kpiTotalEvents" class="text-3xl font-extrabold mt-1">0</h3>
-            <span class="text-[10px] bg-white/20 px-2.5 py-0.5 rounded-full mt-1 inline-block">ทริป & ตี้กีฬา</span>
           </div>
-          <div class="bg-gradient-to-br from-pink-500 to-rose-600 text-white p-4 rounded-3xl shadow-lg shadow-pink-500/25">
+          <div class="bg-gradient-to-br from-pink-500 to-rose-600 text-white p-4 rounded-3xl shadow-lg">
             <p class="text-xs opacity-90 font-semibold">ยอดเงินหารบิลรวม</p>
             <h3 id="kpiTotalMoney" class="text-3xl font-extrabold mt-1">0 ฿</h3>
-            <span class="text-[10px] bg-white/20 px-2.5 py-0.5 rounded-full mt-1 inline-block">หมุนเวียนในระบบ</span>
           </div>
-          <div class="bg-gradient-to-br from-amber-400 to-orange-500 text-white p-4 rounded-3xl shadow-lg shadow-orange-500/25">
+          <div class="bg-gradient-to-br from-amber-400 to-orange-500 text-white p-4 rounded-3xl shadow-lg">
             <p class="text-xs opacity-90 font-semibold">สมาชิกทั้งหมด</p>
             <h3 id="kpiTotalUsers" class="text-3xl font-extrabold mt-1">0</h3>
-            <span class="text-[10px] bg-white/20 px-2.5 py-0.5 rounded-full mt-1 inline-block">User / Provider / Admin</span>
           </div>
-          <div class="bg-gradient-to-br from-emerald-400 to-teal-600 text-white p-4 rounded-3xl shadow-lg shadow-emerald-500/25">
+          <div class="bg-gradient-to-br from-emerald-400 to-teal-600 text-white p-4 rounded-3xl shadow-lg">
             <p class="text-xs opacity-90 font-semibold">ปิดจ๊อบสำเร็จแล้ว</p>
             <h3 id="kpiCompleted" class="text-3xl font-extrabold mt-1">0</h3>
-            <span class="text-[10px] bg-white/20 px-2.5 py-0.5 rounded-full mt-1 inline-block">สถานะ Completed</span>
           </div>
         </div>
 
@@ -283,7 +314,6 @@
           <div>
             <span class="text-xs bg-black/25 px-3 py-1 rounded-full font-extrabold">🛡️ Admin Control Center</span>
             <h2 class="text-2xl font-extrabold mt-2">จัดการสิทธิ์สมาชิก & ระบบแจ้งเตือน</h2>
-            <p class="text-xs text-white/90 mt-0.5">ควบคุม Role-Based Access Control และ Webhook Notification</p>
           </div>
           <button onclick="resetDemo()" class="bg-white text-rose-600 hover:bg-rose-50 text-xs font-extrabold px-4 py-2.5 rounded-xl shadow">
             🔄 รีเซ็ตข้อมูลเริ่มต้น
@@ -309,9 +339,8 @@
         </div>
 
         <div class="glass-panel p-5 rounded-3xl shadow-md">
-          <h3 class="font-extrabold text-sm text-slate-800 mb-1">🔔 ตั้งค่า Webhook แจ้งเตือนอัตโนมัติ (LINE / Discord / Telegram)</h3>
-          <p class="text-xs text-slate-500 mb-3">ส่งแจ้งเตือนอัตโนมัติทุกครั้งที่เปลี่ยนสถานะหรือเพิ่มบิล</p>
-          <div class="flex gap-2">
+          <h3 class="font-extrabold text-sm text-slate-800 mb-1">🔔 ตั้งค่า Webhook แจ้งเตือนอัตโนมัติ</h3>
+          <div class="flex gap-2 mt-2">
             <input type="text" id="adminWebhookInput" placeholder="วางลิงก์ Webhook URL ที่นี่..." class="flex-1 bg-white border border-slate-200 rounded-xl px-4 py-2.5 text-xs">
             <button onclick="saveWebhookUrl()" class="btn-vibrant text-white text-xs font-extrabold px-5 py-2.5 rounded-xl shadow">บันทึก</button>
           </div>
@@ -321,12 +350,9 @@
       <!-- ==================== PAGE C: EVENTS & EXPENSE SPLITTING ==================== -->
       <div id="page-events" class="main-page">
         
-        <!-- Sub-view 1: รายการทริป & ตี้กีฬา + Fun Animated Banner -->
+        <!-- Sub-view 1: รายการทริป & ตี้กีฬา -->
         <div id="eventsListView" class="space-y-5">
-          
-          <!-- Fun Illustrated Adventure Banner (การ์ตูนรถแคมป์ปิ้ง & เครื่องบินขยับได้!) -->
           <div class="relative rounded-3xl bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-500 text-white p-6 shadow-xl overflow-hidden">
-            <!-- Animated Clouds & Sun -->
             <div class="absolute top-3 right-8 text-4xl anim-float select-none">☀️</div>
             <div class="absolute top-4 left-1/3 text-2xl opacity-70 anim-float select-none">☁️</div>
             <div class="absolute top-8 right-1/4 text-3xl opacity-80 anim-wiggle select-none">🎈</div>
@@ -336,19 +362,14 @@
                 <span class="inline-flex items-center gap-1.5 text-[11px] font-extrabold bg-white/20 backdrop-blur-sm px-3 py-1 rounded-full mb-2">
                   ✨ Ready for Adventure!
                 </span>
-                <h2 class="text-2xl md:text-3xl font-extrabold tracking-tight">
-                  ทริปเที่ยว & ตี้กีฬาสุดมันส์
-                </h2>
-                <p id="roleWelcomeText" class="text-xs text-white/90 mt-1 font-medium">
-                  สร้างห้องเป็น Host ชวนเพื่อนเข้าแก๊ง โหวตที่เที่ยว และหารเงินจบในที่เดียว!
-                </p>
+                <h2 class="text-2xl md:text-3xl font-extrabold tracking-tight">ทริปเที่ยว & ตี้กีฬาสุดมันส์</h2>
+                <p id="roleWelcomeText" class="text-xs text-white/90 mt-1 font-medium">เลือกฟีเจอร์สนุกๆ ประจำทริปและหารเงินจบในที่เดียว!</p>
               </div>
               <button onclick="openModal('createEventModal')" class="bg-amber-300 hover:bg-amber-200 text-slate-950 text-xs md:text-sm font-extrabold px-5 py-3.5 rounded-2xl shadow-xl transition transform hover:scale-105 flex items-center gap-2">
                 <span class="text-lg anim-bounce-joy">🏕️</span> + สร้างทริป / เปิดตี้ใหม่
               </button>
             </div>
 
-            <!-- Animated Driving Camper Van at Bottom of Banner -->
             <div class="mt-4 pt-2 border-t border-white/15 relative h-7 overflow-hidden">
               <div class="anim-camper inline-flex items-center gap-2 text-lg whitespace-nowrap select-none">
                 <span>🚐💨</span>
@@ -358,46 +379,46 @@
             </div>
           </div>
 
-          <!-- Grid of Events -->
           <div id="eventsGrid" class="grid md:grid-cols-2 gap-4"></div>
         </div>
 
-        <!-- Sub-view 2: รายละเอียดทริป + สิทธิ์ Host (ลบห้องได้!) + Status Pipeline + หารเงิน 2 แบบ -->
+        <!-- Sub-view 2: รายละเอียดทริป + โมดูลเสริมขั้น 2 & 3 -->
         <div id="eventDetailView" class="hidden space-y-5">
           <div class="flex flex-wrap justify-between items-center gap-2">
             <button onclick="closeEventDetail()" class="bg-white px-4 py-2 rounded-xl shadow-sm text-xs text-violet-700 font-extrabold hover:bg-violet-50 inline-flex items-center gap-1 border border-violet-100">
               ← กลับหน้ารายการทั้งหมด
             </button>
 
-            <!-- ปุ่มลบกิจกรรมของตัวเอง (แสดงเฉพาะ Host ของห้องนี้เท่านั้น!) -->
-            <button id="btnDeleteEvent" onclick="deleteCurrentEvent()" class="btn-rose text-white text-xs font-extrabold px-4 py-2 rounded-xl shadow-md hover:opacity-95 hidden flex items-center gap-1.5">
-              🗑️ ลบกิจกรรมนี้ (สิทธิ์ Host)
-            </button>
+            <div class="flex items-center gap-2">
+              <!-- ปุ่มให้ Host เลือกเปิด-ปิดฟีเจอร์ขั้น 2 & 3 ได้ตลอดเวลา -->
+              <button id="btnConfigModules" onclick="openConfigModulesModal()" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold px-4 py-2 rounded-xl shadow-md hidden">
+                ⚙️ เลือกฟีเจอร์ขั้น 2 & 3
+              </button>
+              <button id="btnDeleteEvent" onclick="deleteCurrentEvent()" class="btn-rose text-white text-xs font-extrabold px-4 py-2 rounded-xl shadow-md hidden">
+                🗑️ ลบกิจกรรมนี้
+              </button>
+            </div>
           </div>
 
           <!-- EVENT BANNER & STATUS PIPELINE -->
           <div class="glass-panel rounded-3xl shadow-lg overflow-hidden">
             <div class="h-2.5 btn-vibrant"></div>
-            
             <div class="p-5">
               <div class="flex flex-wrap justify-between items-start gap-3 mb-4">
                 <div>
                   <div class="flex flex-wrap items-center gap-2 mb-1.5">
                     <span id="detTypeBadge" class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-violet-100 text-violet-700">ทริป</span>
                     <span id="detHostBadge" class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800">👑 Host: -</span>
-                    <span id="detCapacityBox" class="inline-flex items-center gap-1.5 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-cyan-100 text-cyan-800">
-                      👥 0/0 คน
-                    </span>
+                    <span id="detCapacityBox" class="inline-flex items-center gap-1.5 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-cyan-100 text-cyan-800">👥 0/0 คน</span>
                   </div>
                   <h3 id="detTitle" class="text-xl font-extrabold text-slate-900">ชื่อกิจกรรม</h3>
                   <p id="detSubInfo" class="text-xs text-slate-500 mt-0.5">📍 สถานที่ • 🕒 วันเวลา</p>
                 </div>
 
-                <!-- ปุ่มเลื่อนสถานะ (กดไปหน้าถัดไปได้เลยโดยไม่ต้องรอคนเต็ม) -->
                 <div id="statusActionArea" class="flex items-center gap-2"></div>
               </div>
 
-              <!-- 4 Steps Pipeline with Cute Icons -->
+              <!-- 4 Steps Pipeline -->
               <div class="grid grid-cols-2 md:grid-cols-4 gap-2 text-center text-[11px]">
                 <div id="step-Open" class="p-2.5 rounded-2xl border font-bold transition">1. Open 📣<br><span class="font-normal text-[10px]">เปิดรับสมาชิก</span></div>
                 <div id="step-Confirmed" class="p-2.5 rounded-2xl border font-bold transition">2. Confirmed 🎟️<br><span class="font-normal text-[10px]">ยืนยันจัดกิจกรรม</span></div>
@@ -407,10 +428,100 @@
             </div>
           </div>
 
-          <!-- 2 Columns Layout -->
+          <!-- ==================== DYNAMIC STAGE MODULES ZONE (ขั้นที่ 2 และ 3) ==================== -->
+          
+          <!-- ZONE STEP 2: CONFIRMED MODULES (2D Countdown & 2A Packing Checklist) -->
+          <div id="zone-step2" class="hidden space-y-4">
+            <div class="flex items-center gap-2">
+              <span class="bg-amber-400 text-slate-950 text-xs font-extrabold px-3 py-1 rounded-full shadow-sm">🎟️ โซนเตรียมตัว (ขั้นที่ 2: Confirmed)</span>
+              <span class="text-xs text-slate-500">ฟีเจอร์ที่เปิดใช้งานสำหรับห้องนี้</span>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-4">
+              <!-- Module 2D: Live Countdown Timer -->
+              <div id="mod-2D" class="bg-gradient-to-br from-amber-500 via-orange-500 to-rose-500 text-white p-5 rounded-3xl shadow-lg flex flex-col justify-between hidden">
+                <div class="flex justify-between items-center">
+                  <span class="text-xs font-extrabold uppercase tracking-wider bg-black/20 px-3 py-1 rounded-full">⏳ นับถอยหลังสู่วันนัดหมาย</span>
+                  <span class="text-2xl anim-wiggle">⏰</span>
+                </div>
+                <div id="countdownDisplay" class="grid grid-cols-4 gap-2 text-center my-4">
+                  <div class="bg-white/20 backdrop-blur-sm rounded-2xl p-2.5"><div id="cd-days" class="text-2xl font-extrabold">00</div><div class="text-[10px]">วัน</div></div>
+                  <div class="bg-white/20 backdrop-blur-sm rounded-2xl p-2.5"><div id="cd-hours" class="text-2xl font-extrabold">00</div><div class="text-[10px]">ชั่วโมง</div></div>
+                  <div class="bg-white/20 backdrop-blur-sm rounded-2xl p-2.5"><div id="cd-mins" class="text-2xl font-extrabold">00</div><div class="text-[10px]">นาที</div></div>
+                  <div class="bg-white/20 backdrop-blur-sm rounded-2xl p-2.5"><div id="cd-secs" class="text-2xl font-extrabold">00</div><div class="text-[10px]">วินาที</div></div>
+                </div>
+                <p id="cd-target-text" class="text-[11px] text-white/90 text-center">เป้าหมาย: -</p>
+              </div>
+
+              <!-- Module 2A: Shared Packing Checklist -->
+              <div id="mod-2A" class="glass-panel p-5 rounded-3xl shadow-md border-t-4 border-amber-400 hidden">
+                <div class="flex justify-between items-center mb-3">
+                  <div>
+                    <h4 class="font-extrabold text-sm text-slate-900">🎒 กระเป๋าจัดของส่วนกลาง</h4>
+                    <p class="text-[11px] text-slate-500">กดรับอาสาเตรียมของ จะได้ไม่ซ้ำกัน!</p>
+                  </div>
+                </div>
+                <div class="flex gap-2 mb-3">
+                  <input type="text" id="newPackingInput" placeholder="เพิ่มของที่ต้องเตรียม (เช่น เต็นท์, ลูกแบด)" class="flex-1 border rounded-xl px-3 py-2 text-xs">
+                  <button onclick="addPackingItem()" class="bg-amber-500 hover:bg-amber-600 text-white text-xs font-extrabold px-3.5 py-2 rounded-xl shadow">+ เพิ่ม</button>
+                </div>
+                <div id="packingListContainer" class="space-y-2 max-h-48 overflow-y-auto text-xs"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ZONE STEP 3: IN PROGRESS MODULES (3A Spin Wheel, 3B Photo Wall, 3C Scoreboard) -->
+          <div id="zone-step3" class="hidden space-y-4">
+            <div class="flex items-center gap-2">
+              <span class="bg-gradient-to-r from-pink-500 to-violet-600 text-white text-xs font-extrabold px-3 py-1 rounded-full shadow-sm">🔥 โซนกิจกรรมหน้างาน (ขั้นที่ 3: In Progress)</span>
+              <span class="text-xs text-slate-500">ลูกเล่นสนุกๆ ระหว่างทริปและเล่นกีฬา</span>
+            </div>
+
+            <div class="grid md:grid-cols-3 gap-4">
+              <!-- Module 3A: Fun Spin Wheel -->
+              <div id="mod-3A" class="glass-panel p-5 rounded-3xl shadow-md border-t-4 border-pink-500 flex flex-col items-center text-center hidden">
+                <h4 class="font-extrabold text-sm text-slate-900 mb-1">🎡 วงล้อสุ่มผู้โชคดี</h4>
+                <p class="text-[11px] text-slate-500 mb-3">สุ่มจับคู่ / สุ่มคนเลี้ยงน้ำ / สุ่มจ่ายเศษ</p>
+                
+                <div class="relative w-44 h-44 mb-3">
+                  <!-- Pointer Triangle -->
+                  <div class="absolute -top-2 left-1/2 -translate-x-1/2 z-10 text-rose-600 text-xl font-extrabold drop-shadow">▼</div>
+                  <canvas id="spinWheelCanvas" width="176" height="176" class="rounded-full shadow-lg border-4 border-white transition-transform duration-[3500ms] ease-out"></canvas>
+                </div>
+
+                <div id="wheelResultText" class="text-xs font-extrabold text-pink-600 min-h-[20px] mb-2"></div>
+                <button onclick="spinTheWheel()" id="btnSpinWheel" class="w-full btn-vibrant text-white text-xs font-extrabold py-2.5 rounded-xl shadow">
+                  🎲 หมุนวงล้อเลย!
+                </button>
+              </div>
+
+              <!-- Module 3C: Mini Scoreboard & Challenges -->
+              <div id="mod-3C" class="glass-panel p-5 rounded-3xl shadow-md border-t-4 border-indigo-500 hidden">
+                <h4 class="font-extrabold text-sm text-slate-900 mb-1">🏆 กระดานนับแต้ม / แข่งขัน</h4>
+                <p class="text-[11px] text-slate-500 mb-3">นับจำนวนเกมที่ชนะ หรือคะแนนชาเลนจ์ในทริป</p>
+                <div id="scoreboardList" class="space-y-2 max-h-60 overflow-y-auto text-xs"></div>
+              </div>
+
+              <!-- Module 3B: Live Photo Wall / Memory Feed -->
+              <div id="mod-3B" class="glass-panel p-5 rounded-3xl shadow-md border-t-4 border-cyan-500 hidden">
+                <h4 class="font-extrabold text-sm text-slate-900 mb-1">📸 สมุดภาพความทรงจำหน้างาน</h4>
+                <p class="text-[11px] text-slate-500 mb-2.5">แชร์รูปบรรยากาศและแคปชันเก็บไว้ในทริป</p>
+                <div class="space-y-2 mb-3 bg-slate-50 p-2.5 rounded-2xl border">
+                  <input type="text" id="memCaptionInput" placeholder="พิมพ์แคปชันสนุกๆ..." class="w-full bg-white border rounded-xl px-3 py-1.5 text-xs">
+                  <div class="flex gap-1.5 items-center">
+                    <input type="file" id="memPhotoInput" accept="image/*" class="flex-1 text-[10px] text-slate-500">
+                    <button onclick="submitMemory()" class="btn-cyan text-white text-xs font-extrabold px-3 py-1.5 rounded-xl shadow shrink-0">โพสต์ 📸</button>
+                  </div>
+                </div>
+                <div id="memoriesWallList" class="space-y-2.5 max-h-56 overflow-y-auto pr-1 text-xs"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ==================== CORE COLUMNS: สมาชิก & แผนเที่ยว + หารเงิน 2 รูปแบบ ==================== -->
           <div class="grid md:grid-cols-2 gap-5">
             
-            <!-- Left Column: สมาชิก (ดึงเพื่อน / เตะเพื่อน เฉพาะ Host) + แผนเดินทาง -->
+            <!-- Left Column -->
             <div class="space-y-5">
               <div class="glass-panel p-5 rounded-3xl shadow-md">
                 <div class="flex flex-wrap justify-between items-center gap-2 mb-3">
@@ -419,12 +530,8 @@
                     <p id="hostMemberHint" class="text-[11px] text-slate-400">รายชื่อผู้เข้าร่วมทั้งหมด</p>
                   </div>
                   <div class="flex gap-1.5">
-                    <button id="btnJoinSelf" onclick="joinSelf()" class="btn-emerald text-white text-xs px-3 py-1.5 rounded-xl font-extrabold shadow">
-                      + เข้าร่วมเอง
-                    </button>
-                    <button id="btnInviteFriend" onclick="openInviteModal()" class="btn-cyan text-white text-xs px-3 py-1.5 rounded-xl font-extrabold shadow hidden">
-                      ➕ ดึงเพื่อนเข้าห้อง
-                    </button>
+                    <button id="btnJoinSelf" onclick="joinSelf()" class="btn-emerald text-white text-xs px-3 py-1.5 rounded-xl font-extrabold shadow">+ เข้าร่วมเอง</button>
+                    <button id="btnInviteFriend" onclick="openInviteModal()" class="btn-cyan text-white text-xs px-3 py-1.5 rounded-xl font-extrabold shadow hidden">➕ ดึงเพื่อนเข้าห้อง</button>
                   </div>
                 </div>
                 <div id="detMembersList" class="divide-y text-xs"></div>
@@ -439,7 +546,7 @@
               </div>
             </div>
 
-            <!-- Right Column: ระบบหารเงิน 2 รูปแบบ + ลบบิล (เฉพาะ Host) + สรุปยอดโอน -->
+            <!-- Right Column -->
             <div class="space-y-5">
               <div class="bg-gradient-to-br from-violet-900 via-fuchsia-900 to-rose-900 text-white p-5 rounded-3xl shadow-xl">
                 <h4 class="font-extrabold text-sm mb-3 flex items-center gap-1.5">⚡ สรุปยอดโอนสุทธิ (ใครต้องโอนให้ใคร)</h4>
@@ -467,42 +574,10 @@
 
   <!-- ==================== MODALS ==================== -->
 
-  <!-- Modal: ปรับจำนวนคนรับสูงสุด (เฉพาะ Host) -->
-  <div id="editMaxModal" class="fixed inset-0 bg-indigo-950/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
-    <div class="bg-white rounded-3xl max-w-xs w-full p-6 shadow-2xl space-y-4 text-center">
-      <div class="w-12 h-12 rounded-2xl bg-cyan-100 text-cyan-600 flex items-center justify-center text-2xl mx-auto font-bold anim-bounce-joy">👥</div>
-      <div>
-        <h3 class="font-extrabold text-base text-slate-900">ปรับจำนวนคนรับสูงสุด</h3>
-        <p class="text-xs text-slate-500">เฉพาะ Host สามารถปรับเพิ่ม-ลดจำนวนคนได้</p>
-      </div>
-      <input type="number" id="inputNewMaxPeople" min="1" class="w-full border-2 border-cyan-200 rounded-2xl px-4 py-3 text-center text-xl font-extrabold text-cyan-700 focus:outline-none">
-      <div class="flex gap-2">
-        <button onclick="closeModal('editMaxModal')" class="flex-1 py-2.5 text-xs font-bold text-slate-500 bg-slate-100 rounded-xl">ยกเลิก</button>
-        <button onclick="submitNewMaxPeople()" class="flex-1 btn-cyan text-white text-xs font-extrabold py-2.5 rounded-xl shadow">บันทึก</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Modal: ดึงผู้เข้าใช้รายอื่นเข้าร่วมห้อง (เฉพาะ Host) -->
-  <div id="inviteModal" class="fixed inset-0 bg-indigo-950/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
-    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4">
-      <div>
-        <h3 class="font-extrabold text-lg text-slate-900">➕ ดึงเพื่อนเข้าร่วมกลุ่ม</h3>
-        <p class="text-xs text-slate-500">เลือกสมาชิกในระบบที่ต้องการดึงเข้ามาร่วมกิจกรรม (สิทธิ์เฉพาะ Host)</p>
-      </div>
-      <div id="inviteUsersList" class="space-y-2 max-h-64 overflow-y-auto pr-1"></div>
-      <div class="flex justify-end gap-2 pt-2 border-t">
-        <button onclick="closeModal('inviteModal')" class="px-4 py-2 text-xs font-bold text-slate-500">ยกเลิก</button>
-        <button onclick="submitInviteMembers()" class="btn-cyan text-white text-xs font-extrabold px-5 py-2.5 rounded-xl shadow">ดึงเข้าห้องเลย</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Modal: สร้างทริป / ตี้กีฬา -->
-  <div id="createEventModal" class="fixed inset-0 bg-indigo-950/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
-    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-3 text-sm">
+  <!-- Modal: สร้างทริป / ตี้กีฬา + เลือกฟีเจอร์ขั้น 2 & 3 -->
+  <div id="createEventModal" class="fixed inset-0 bg-indigo-950/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-3 text-sm my-6">
       <h3 class="font-extrabold text-lg text-slate-900">✨ สร้างทริป หรือ ห้องเล่นกีฬา</h3>
-      <p class="text-xs text-amber-600 font-bold">👑 คุณจะเป็น Host ของห้องนี้ (สามารถจัดการคน ลบบิล และลบห้องได้)</p>
       <select id="newEvType" class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 bg-white font-bold">
         <option value="Trip">✈️ ทริปเที่ยวกับเพื่อน</option>
         <option value="Sport">🏸 ตีแบด / กีฬา / บอร์ดเกม</option>
@@ -513,9 +588,67 @@
         <input type="datetime-local" id="newEvDate" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs">
         <input type="number" id="newEvMax" value="8" placeholder="จำนวนคนรับสูงสุด" class="w-full border border-slate-200 rounded-xl px-3 py-2">
       </div>
+
+      <!-- ตัวเลือกฟีเจอร์เสริมสำหรับขั้น 2 และ 3 -->
+      <div class="bg-indigo-50/70 p-3.5 rounded-2xl border border-indigo-100 space-y-2">
+        <p class="text-xs font-extrabold text-indigo-900">🎛️ เลือกฟีเจอร์เสริมที่จะเปิดใช้ในห้องนี้:</p>
+        <div class="grid grid-cols-1 gap-1.5 text-xs">
+          <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" class="create-mod-cb accent-amber-500" value="2D" checked> <span><b>[ขั้น 2]</b> ⏳ นาฬิกานับถอยหลังสู่วันนัดหมาย</span></label>
+          <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" class="create-mod-cb accent-amber-500" value="2A" checked> <span><b>[ขั้น 2]</b> 🎒 กระเป๋าจัดของส่วนกลาง (ช่วยกันเตรียมของ)</span></label>
+          <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" class="create-mod-cb accent-pink-500" value="3A" checked> <span><b>[ขั้น 3]</b> 🎡 วงล้อสุ่มผู้โชคดี / สุ่มแบ่งทีม</span></label>
+          <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" class="create-mod-cb accent-pink-500" value="3B" checked> <span><b>[ขั้น 3]</b> 📸 สมุดภาพความทรงจำหน้างาน</span></label>
+          <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" class="create-mod-cb accent-pink-500" value="3C" checked> <span><b>[ขั้น 3]</b> 🏆 กระดานนับแต้ม / แข่งขัน</span></label>
+        </div>
+      </div>
+
       <div class="flex justify-end gap-2 pt-2">
         <button onclick="closeModal('createEventModal')" class="px-4 py-2 text-xs font-bold text-slate-500">ยกเลิก</button>
         <button onclick="submitNewEvent()" class="btn-vibrant text-white text-xs font-extrabold px-5 py-2.5 rounded-xl shadow">สร้างห้องทันที 🚀</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: ตั้งค่าเปิด-ปิดฟีเจอร์ขั้น 2 & 3 (สำหรับ Host แก้ไขทีหลัง) -->
+  <div id="configModulesModal" class="fixed inset-0 bg-indigo-950/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl space-y-4">
+      <div>
+        <h3 class="font-extrabold text-base text-slate-900">⚙️ เลือกฟีเจอร์ขั้น 2 และ 3</h3>
+        <p class="text-xs text-slate-500">ติ๊กเลือกฟีเจอร์ที่ต้องการเปิดแสดงในห้องนี้</p>
+      </div>
+      <div class="space-y-2 text-xs">
+        <label class="flex items-center gap-2.5 p-2.5 rounded-xl border cursor-pointer"><input type="checkbox" class="edit-mod-cb accent-amber-500" value="2D"> <span><b>[ขั้น 2]</b> ⏳ นาฬิกานับถอยหลัง</span></label>
+        <label class="flex items-center gap-2.5 p-2.5 rounded-xl border cursor-pointer"><input type="checkbox" class="edit-mod-cb accent-amber-500" value="2A"> <span><b>[ขั้น 2]</b> 🎒 กระเป๋าจัดของส่วนกลาง</span></label>
+        <label class="flex items-center gap-2.5 p-2.5 rounded-xl border cursor-pointer"><input type="checkbox" class="edit-mod-cb accent-pink-500" value="3A"> <span><b>[ขั้น 3]</b> 🎡 วงล้อสุ่มผู้โชคดี</span></label>
+        <label class="flex items-center gap-2.5 p-2.5 rounded-xl border cursor-pointer"><input type="checkbox" class="edit-mod-cb accent-pink-500" value="3B"> <span><b>[ขั้น 3]</b> 📸 สมุดภาพความทรงจำหน้างาน</span></label>
+        <label class="flex items-center gap-2.5 p-2.5 rounded-xl border cursor-pointer"><input type="checkbox" class="edit-mod-cb accent-pink-500" value="3C"> <span><b>[ขั้น 3]</b> 🏆 กระดานนับแต้ม / แข่งขัน</span></label>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeModal('configModulesModal')" class="px-4 py-2 text-xs font-bold text-slate-500">ยกเลิก</button>
+        <button onclick="saveEventModules()" class="bg-indigo-600 text-white text-xs font-extrabold px-5 py-2.5 rounded-xl shadow">บันทึกการตั้งค่า</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: ปรับจำนวนคนรับสูงสุด -->
+  <div id="editMaxModal" class="fixed inset-0 bg-indigo-950/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-3xl max-w-xs w-full p-6 shadow-2xl space-y-4 text-center">
+      <h3 class="font-extrabold text-base text-slate-900">ปรับจำนวนคนรับสูงสุด</h3>
+      <input type="number" id="inputNewMaxPeople" min="1" class="w-full border-2 border-cyan-200 rounded-2xl px-4 py-3 text-center text-xl font-extrabold text-cyan-700">
+      <div class="flex gap-2">
+        <button onclick="closeModal('editMaxModal')" class="flex-1 py-2.5 text-xs font-bold text-slate-500 bg-slate-100 rounded-xl">ยกเลิก</button>
+        <button onclick="submitNewMaxPeople()" class="flex-1 btn-cyan text-white text-xs font-extrabold py-2.5 rounded-xl shadow">บันทึก</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: ดึงเพื่อนเข้าห้อง -->
+  <div id="inviteModal" class="fixed inset-0 bg-indigo-950/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4">
+      <h3 class="font-extrabold text-lg text-slate-900">➕ ดึงเพื่อนเข้าร่วมกลุ่ม</h3>
+      <div id="inviteUsersList" class="space-y-2 max-h-64 overflow-y-auto pr-1"></div>
+      <div class="flex justify-end gap-2 pt-2 border-t">
+        <button onclick="closeModal('inviteModal')" class="px-4 py-2 text-xs font-bold text-slate-500">ยกเลิก</button>
+        <button onclick="submitInviteMembers()" class="btn-cyan text-white text-xs font-extrabold px-5 py-2.5 rounded-xl shadow">ดึงเข้าห้องเลย</button>
       </div>
     </div>
   </div>
@@ -550,14 +683,12 @@
         <button type="button" onclick="setSplitMode('Itemized')" id="btnModeItemized" class="py-2.5 text-xs font-extrabold rounded-xl text-slate-600">🧾 แบบที่ 2: แยกตามรายการ</button>
       </div>
 
-      <!-- แบบที่ 1: หารเท่า -->
       <div id="boxEqual" class="bg-violet-50/70 p-4 rounded-2xl border border-violet-100 space-y-3">
         <input type="number" id="exEqualAmt" placeholder="ยอดเงินรวมทั้งหมด (บาท) *" class="w-full border border-violet-200 rounded-xl px-3.5 py-2.5 bg-white font-extrabold text-violet-600 text-base">
         <p class="text-xs font-bold text-slate-700">เลือกผู้ร่วมหาร:</p>
         <div id="equalCheckboxes" class="grid grid-cols-2 gap-2"></div>
       </div>
 
-      <!-- แบบที่ 2: แยกรายการ -->
       <div id="boxItemized" class="bg-pink-50/70 p-4 rounded-2xl border border-pink-100 space-y-3 hidden">
         <div class="flex justify-between items-center">
           <span class="text-xs font-bold text-slate-700">รายการย่อย (เลือกคนรับผิดชอบแยกทีละรายการ)</span>
@@ -577,7 +708,7 @@
   <!-- ==================== JAVASCRIPT ==================== -->
   <script>
     // 🔴 ใส่ Web App URL (/exec) จาก Google Apps Script ตรงนี้ครับ
-    const API_URL = "https://script.google.com/macros/s/AKfycbyxfan6KlAlqL-Fbis76_594FU77VyfiMKd_COYxIOcLz6ehPOYGUEZRST1OX-qeP2W/exec";
+    const API_URL = "https://script.google.com/macros/s/AKfycbwWF5FFulrloQ_VlNhix8Pn2BnviIj5HxGEONWpxajVfyRvi9od1jaRnZ9eh--yYXAw/exec";
 
     let state = {
       db: null,
@@ -585,7 +716,9 @@
       selectedEventId: null,
       splitMode: "Equal",
       itemCounter: 0,
-      charts: {}
+      charts: {},
+      countdownInterval: null,
+      wheelRotation: 0
     };
 
     function showLoading(show) { document.getElementById("loading").classList.toggle("hidden", !show); }
@@ -614,7 +747,7 @@
     }
 
     // ==========================================
-    // 1. LOGIN & REGISTER
+    // 1. LOGIN, REGISTER & 1A BOARDING PASS POP-UP
     // ==========================================
     function switchAuthTab(tab) {
       const isLogin = tab === "login";
@@ -646,6 +779,7 @@
       state.currentUser = res.user;
       await refreshData();
       enterMainApp();
+      showWelcomeBoardingPass(); // เด้งป๊อปอัปตั๋วต้อนรับ 1A ทันที!
     }
 
     async function handleRegister() {
@@ -660,11 +794,26 @@
       const res = await callAPI({ action: "register", name, username, password, role, promptPay });
       if (!res) return;
 
-      alert(`🎉 ลงทะเบียนสำเร็จ! ยินดีต้อนรับคุณ ${res.user.name}`);
       state.currentUser = res.user;
       state.db = res.db;
       renderNotifications();
       enterMainApp();
+      showWelcomeBoardingPass(); // เด้งป๊อปอัปตั๋วต้อนรับ 1A ทันที!
+    }
+
+    // แสดงป๊อปอัป 1A Boarding Pass
+    function showWelcomeBoardingPass() {
+      const u = state.currentUser;
+      const today = new Date().toLocaleDateString("th-TH", { day: "2-digit", month: "short", year: "numeric" });
+      document.getElementById("ticketUserName").innerText = u.name;
+      document.getElementById("ticketUserRole").innerText = `👑 ${u.role.toUpperCase()}`;
+      document.getElementById("ticketUserId").innerText = u.id;
+      document.getElementById("ticketDate").innerText = today;
+      openModal("welcomeTicketModal");
+    }
+
+    function closeWelcomeTicket() {
+      closeModal("welcomeTicketModal");
     }
 
     function enterMainApp() {
@@ -676,6 +825,7 @@
     function logout() {
       state.currentUser = null;
       state.selectedEventId = null;
+      if (state.countdownInterval) clearInterval(state.countdownInterval);
       document.getElementById("mainApp").classList.add("hidden");
       document.getElementById("authScreen").classList.remove("hidden");
     }
@@ -683,7 +833,7 @@
     function applyRolePermissions() {
       const role = state.currentUser.role;
       document.getElementById("navRoleBadge").innerText = `${state.currentUser.name} • ${role}`;
-      document.getElementById("roleWelcomeText").innerText = `สวัสดี ${state.currentUser.name} (${role}) — สร้างทริปเป็น Host ชวนเพื่อนเข้าแก๊ง โหวตที่เที่ยว และหารเงินกันเลย!`;
+      document.getElementById("roleWelcomeText").innerText = `สวัสดี ${state.currentUser.name} (${role}) — สร้างทริป ชวนเพื่อนเข้าแก๊ง และสนุกกับกิจกรรม!`;
       document.getElementById("menu-admin").classList.toggle("hidden", role !== "Admin");
 
       if (role === "Admin") switchMainPage("page-dashboard");
@@ -730,20 +880,14 @@
     }
 
     // ==========================================
-    // 3. EVENTS & HOST PRIVILEGES (รวมลบกิจกรรม)
+    // 3. EVENTS, MODULES CONFIG & HOST CONTROLS
     // ==========================================
     function renderEventsGrid() {
       const grid = document.getElementById("eventsGrid");
       const events = state.db.events || [];
       
       if (events.length === 0) {
-        grid.innerHTML = `
-          <div class="md:col-span-2 glass-panel rounded-3xl p-10 text-center space-y-3">
-            <div class="text-5xl anim-bounce-joy">🏝️🏸</div>
-            <h3 class="font-extrabold text-lg text-slate-800">ยังไม่มีทริปหรือตี้กีฬาในขณะนี้</h3>
-            <p class="text-xs text-slate-500">กดปุ่ม "+ สร้างทริป / เปิดตี้ใหม่" ด้านบนเพื่อเริ่มต้นความสนุกได้เลย!</p>
-          </div>
-        `;
+        grid.innerHTML = `<div class="md:col-span-2 glass-panel rounded-3xl p-10 text-center text-sm text-slate-500">ยังไม่มีกิจกรรม กด "+ สร้างทริป / เปิดตี้ใหม่" ได้เลย!</div>`;
         return;
       }
 
@@ -760,29 +904,20 @@
         return `
           <div onclick="openEventDetail('${ev.id}')" class="glass-panel rounded-3xl shadow-md hover:shadow-xl card-spring cursor-pointer overflow-hidden relative group">
             <div class="h-2 ${isTrip ? 'bg-gradient-to-r from-indigo-500 via-sky-400 to-emerald-400' : 'bg-gradient-to-r from-pink-500 via-rose-500 to-amber-400'}"></div>
-            
-            <!-- Animated Mini Character Sticker on Card -->
             <div class="absolute right-4 bottom-12 text-3xl opacity-20 group-hover:opacity-80 group-hover:scale-125 transition pointer-events-none select-none anim-float">
               ${isTrip ? '✈️' : '🏸'}
             </div>
-
             <div class="p-5">
               <div class="flex justify-between items-center mb-2">
                 <div class="flex items-center gap-1.5">
                   <span class="text-xs font-extrabold px-2.5 py-0.5 rounded-full ${isTrip ? 'bg-indigo-100 text-indigo-700' : 'bg-pink-100 text-pink-700'}">
                     ${isTrip ? '✈️ ทริปเที่ยว' : '🏸 กีฬา/กิจกรรม'}
                   </span>
-                  ${isHost ? `<span class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-amber-300 text-slate-900 shadow-sm">👑 คุณเป็น Host</span>` : ''}
+                  ${isHost ? `<span class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-amber-300 text-slate-900">👑 คุณเป็น Host</span>` : ''}
                 </div>
                 <div class="flex items-center gap-1.5">
-                  <span class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full ${statusColors[ev.status] || 'bg-slate-100'}">
-                    ● ${ev.status}
-                  </span>
-                  ${isHost ? `
-                    <button onclick="event.stopPropagation(); deleteEventById('${ev.id}', '${ev.title}')" class="bg-rose-100 hover:bg-rose-500 hover:text-white text-rose-600 p-1.5 rounded-xl text-xs transition" title="ลบกิจกรรมนี้">
-                      🗑️
-                    </button>
-                  ` : ''}
+                  <span class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full ${statusColors[ev.status] || 'bg-slate-100'}">● ${ev.status}</span>
+                  ${isHost ? `<button onclick="event.stopPropagation(); deleteEventById('${ev.id}', '${ev.title}')" class="bg-rose-100 hover:bg-rose-500 hover:text-white text-rose-600 p-1.5 rounded-xl text-xs transition">🗑️</button>` : ''}
                 </div>
               </div>
               <h3 class="font-extrabold text-base text-slate-900">${ev.title}</h3>
@@ -802,6 +937,8 @@
       const title = document.getElementById("newEvTitle").value.trim();
       if (!title) return alert("กรุณาใส่ชื่อกิจกรรม");
 
+      const enabledModules = Array.from(document.querySelectorAll(".create-mod-cb:checked")).map(cb => cb.value);
+
       state.db = await callAPI({
         action: "createEvent",
         type: document.getElementById("newEvType").value,
@@ -809,7 +946,8 @@
         location: document.getElementById("newEvLocation").value,
         dateTime: document.getElementById("newEvDate").value.replace("T", " "),
         maxPeople: document.getElementById("newEvMax").value,
-        creatorId: state.currentUser.id
+        creatorId: state.currentUser.id,
+        enabledModules
       });
       closeModal("createEventModal");
       document.getElementById("newEvTitle").value = "";
@@ -817,20 +955,16 @@
       renderEventsGrid();
     }
 
-    // ลบกิจกรรมจากหน้าการ์ดรวม (เฉพาะ Host)
     async function deleteEventById(eventId, title) {
-      if (!confirm(`⚠️ ยืนยันการลบกิจกรรม "${title}" ใช่หรือไม่?\n(ข้อมูลสมาชิก แผนเที่ยว และบิลทั้งหมดในห้องนี้จะถูกลบออก)`)) return;
+      if (!confirm(`⚠️ ยืนยันการลบกิจกรรม "${title}" ใช่หรือไม่?`)) return;
       state.db = await callAPI({ action: "deleteEvent", eventId });
       renderNotifications();
       renderEventsGrid();
     }
 
-    // ลบกิจกรรมจากหน้ารายละเอียด (เฉพาะ Host)
     async function deleteCurrentEvent() {
       const ev = state.db.events.find(x => x.id === state.selectedEventId);
-      if (!ev) return;
-      if (!confirm(`⚠️ ยืนยันการลบกิจกรรม "${ev.title}" ใช่หรือไม่?\n(ข้อมูลทั้งหมดในห้องนี้จะถูกลบถาวร)`)) return;
-
+      if (!ev || !confirm(`⚠️ ยืนยันการลบกิจกรรม "${ev.title}" ใช่หรือไม่?`)) return;
       state.db = await callAPI({ action: "deleteEvent", eventId: ev.id });
       renderNotifications();
       closeEventDetail();
@@ -845,6 +979,7 @@
 
     function closeEventDetail() {
       state.selectedEventId = null;
+      if (state.countdownInterval) clearInterval(state.countdownInterval);
       document.getElementById("eventDetailView").classList.add("hidden");
       document.getElementById("eventsListView").classList.remove("hidden");
       renderEventsGrid();
@@ -854,6 +989,23 @@
       return ev.hostId === state.currentUser.id;
     }
 
+    // เปิด Modal ตั้งค่าเปิด-ปิดฟีเจอร์ขั้น 2 & 3
+    function openConfigModulesModal() {
+      const ev = state.db.events.find(x => x.id === state.selectedEventId);
+      const mods = ev.enabledModules || ["2A", "2D", "3A", "3B", "3C"];
+      document.querySelectorAll(".edit-mod-cb").forEach(cb => {
+        cb.checked = mods.includes(cb.value);
+      });
+      openModal("configModulesModal");
+    }
+
+    async function saveEventModules() {
+      const enabledModules = Array.from(document.querySelectorAll(".edit-mod-cb:checked")).map(cb => cb.value);
+      state.db = await callAPI({ action: "updateModules", eventId: state.selectedEventId, enabledModules });
+      closeModal("configModulesModal");
+      renderEventDetail();
+    }
+
     function renderEventDetail() {
       const ev = state.db.events.find(x => x.id === state.selectedEventId);
       if (!ev) return;
@@ -861,8 +1013,8 @@
       const isHost = isCurrentUserHost(ev);
       const hostObj = state.db.users.find(u => u.id === ev.hostId) || { name: ev.hostId };
 
-      // แสดงปุ่มลบกิจกรรมเฉพาะ Host เท่านั้น
       document.getElementById("btnDeleteEvent").classList.toggle("hidden", !isHost);
+      document.getElementById("btnConfigModules").classList.toggle("hidden", !isHost);
 
       document.getElementById("detTitle").innerText = ev.title;
       document.getElementById("detTypeBadge").innerText = ev.type === "Trip" ? "✈️ ทริปเที่ยว" : "🏸 ตี้กีฬา/กิจกรรม";
@@ -872,7 +1024,7 @@
       const capBox = document.getElementById("detCapacityBox");
       capBox.innerHTML = `
         👥 ${ev.participants.length}/${ev.maxPeople} คน
-        ${isHost ? `<button onclick="openEditMaxModal(${ev.maxPeople})" class="ml-1 bg-cyan-600 text-white px-2 py-0.5 rounded-full text-[10px] hover:bg-cyan-700 shadow-sm">✏️ ปรับจำนวน</button>` : ''}
+        ${isHost ? `<button onclick="openEditMaxModal(${ev.maxPeople})" class="ml-1 bg-cyan-600 text-white px-2 py-0.5 rounded-full text-[10px] hover:bg-cyan-700">✏️ ปรับจำนวน</button>` : ''}
       `;
 
       // 1. Render 4-Step Pipeline
@@ -900,7 +1052,10 @@
         actionArea.innerHTML = `<span class="text-xs font-extrabold text-emerald-600 bg-emerald-50 px-3 py-1.5 rounded-xl border border-emerald-200">✅ เสร็จสมบูรณ์ทุกขั้นตอน</span>`;
       }
 
-      // 2. Render Members
+      // 2. Render Dynamic Modules for Step 2 (Confirmed) & Step 3 (InProgress)
+      renderStageModules(ev);
+
+      // 3. Render Members
       const isJoined = ev.participants.some(p => p.userId === state.currentUser.id);
       document.getElementById("btnJoinSelf").classList.toggle("hidden", isJoined);
       document.getElementById("btnInviteFriend").classList.toggle("hidden", !isHost);
@@ -921,17 +1076,13 @@
               <button onclick="toggleCheckIn('${p.userId}')" class="px-2.5 py-1 rounded-xl text-[11px] font-bold transition ${p.checkedIn ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-500 hover:bg-slate-200'}">
                 ${p.checkedIn ? '✅ เช็กชื่อแล้ว' : 'รอเช็กชื่อ'}
               </button>
-              ${(isHost && !isMemberHost) ? `
-                <button onclick="kickMember('${p.userId}', '${u.name}')" class="bg-rose-100 hover:bg-rose-500 hover:text-white text-rose-600 px-2.5 py-1 rounded-xl text-[11px] font-extrabold transition">
-                  เตะออก
-                </button>
-              ` : ''}
+              ${(isHost && !isMemberHost) ? `<button onclick="kickMember('${p.userId}', '${u.name}')" class="bg-rose-100 hover:bg-rose-500 hover:text-white text-rose-600 px-2.5 py-1 rounded-xl text-[11px] font-extrabold transition">เตะออก</button>` : ''}
             </div>
           </div>
         `;
       }).join("");
 
-      // 3. Render Itinerary
+      // 4. Render Itinerary
       document.getElementById("detItineraryList").innerHTML = ev.itinerary.length === 0
         ? `<p class="text-slate-400 text-center py-4">ยังไม่มีรายการสถานที่</p>`
         : ev.itinerary.map(it => `
@@ -946,10 +1097,252 @@
           </div>
         `).join("");
 
-      // 4. Render Expenses & Settlement
+      // 5. Render Expenses & Settlement
       renderExpensesAndSettlement(ev, isHost);
     }
 
+    // ==========================================
+    // 4. STAGE 2 & 3 INTERACTIVE MODULES ENGINE
+    // ==========================================
+    function renderStageModules(ev) {
+      const mods = ev.enabledModules || ["2A", "2D", "3A", "3B", "3C"];
+      const isStep2 = ev.status === "Confirmed";
+      const isStep3 = ev.status === "InProgress";
+
+      // แสดงโซน Step 2 เฉพาะเมื่อสถานะเป็น Confirmed และมีฟีเจอร์ขั้น 2 เปิดอยู่
+      const hasStep2Mods = mods.includes("2D") || mods.includes("2A");
+      document.getElementById("zone-step2").classList.toggle("hidden", !(isStep2 && hasStep2Mods));
+      document.getElementById("mod-2D").classList.toggle("hidden", !mods.includes("2D"));
+      document.getElementById("mod-2A").classList.toggle("hidden", !mods.includes("2A"));
+
+      if (isStep2 && mods.includes("2D")) startLiveCountdown(ev.dateTime);
+      else if (state.countdownInterval) clearInterval(state.countdownInterval);
+
+      if (isStep2 && mods.includes("2A")) renderPackingList(ev);
+
+      // แสดงโซน Step 3 เฉพาะเมื่อสถานะเป็น InProgress และมีฟีเจอร์ขั้น 3 เปิดอยู่
+      const hasStep3Mods = mods.includes("3A") || mods.includes("3B") || mods.includes("3C");
+      document.getElementById("zone-step3").classList.toggle("hidden", !(isStep3 && hasStep3Mods));
+      document.getElementById("mod-3A").classList.toggle("hidden", !mods.includes("3A"));
+      document.getElementById("mod-3B").classList.toggle("hidden", !mods.includes("3B"));
+      document.getElementById("mod-3C").classList.toggle("hidden", !mods.includes("3C"));
+
+      if (isStep3 && mods.includes("3A")) drawSpinWheel(ev);
+      if (isStep3 && mods.includes("3B")) renderMemoriesWall(ev);
+      if (isStep3 && mods.includes("3C")) renderScoreboard(ev);
+    }
+
+    // --- 2D: Live Countdown Timer ---
+    function startLiveCountdown(dateTimeStr) {
+      if (state.countdownInterval) clearInterval(state.countdownInterval);
+      document.getElementById("cd-target-text").innerText = `เวลานัดหมาย: ${dateTimeStr || 'ยังไม่ระบุเวลา'}`;
+
+      const updateTimer = () => {
+        const target = new Date(dateTimeStr.replace(" ", "T")).getTime();
+        const now = Date.now();
+        const diff = target - now;
+
+        if (isNaN(target) || diff <= 0) {
+          document.getElementById("cd-days").innerText = "00";
+          document.getElementById("cd-hours").innerText = "00";
+          document.getElementById("cd-mins").innerText = "00";
+          document.getElementById("cd-secs").innerText = "00";
+          return;
+        }
+        const d = Math.floor(diff / (1000 * 60 * 60 * 24));
+        const h = Math.floor((diff / (1000 * 60 * 60)) % 24);
+        const m = Math.floor((diff / 1000 / 60) % 60);
+        const s = Math.floor((diff / 1000) % 60);
+
+        document.getElementById("cd-days").innerText = String(d).padStart(2, "0");
+        document.getElementById("cd-hours").innerText = String(h).padStart(2, "0");
+        document.getElementById("cd-mins").innerText = String(m).padStart(2, "0");
+        document.getElementById("cd-secs").innerText = String(s).padStart(2, "0");
+      };
+      updateTimer();
+      state.countdownInterval = setInterval(updateTimer, 1000);
+    }
+
+    // --- 2A: Shared Packing Checklist ---
+    function renderPackingList(ev) {
+      const list = ev.packingList || [];
+      const container = document.getElementById("packingListContainer");
+      if (list.length === 0) {
+        container.innerHTML = `<p class="text-slate-400 text-center py-4">ยังไม่มีรายการของที่ต้องเตรียม เพิ่มด้านบนได้เลย!</p>`;
+        return;
+      }
+      container.innerHTML = list.map(pk => {
+        const claimer = pk.claimedBy ? (state.db.users.find(u => u.id === pk.claimedBy) || { name: pk.claimedBy }) : null;
+        const isMine = pk.claimedBy === state.currentUser.id;
+        return `
+          <div class="flex justify-between items-center p-2.5 rounded-xl border ${claimer ? 'bg-emerald-50/70 border-emerald-200' : 'bg-white border-slate-100'}">
+            <span class="font-bold ${claimer ? 'line-through text-slate-500' : 'text-slate-800'}">${pk.item}</span>
+            <button onclick="toggleClaimPacking('${pk.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold transition ${isMine ? 'bg-emerald-600 text-white' : claimer ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800 hover:bg-amber-200'}">
+              ${claimer ? `✅ ${claimer.name} เอาไป` : '🙋‍♂️ รับอาสา'}
+            </button>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function addPackingItem() {
+      const item = document.getElementById("newPackingInput").value.trim();
+      if (!item) return;
+      state.db = await callAPI({ action: "addPackingItem", eventId: state.selectedEventId, item });
+      document.getElementById("newPackingInput").value = "";
+      renderEventDetail();
+    }
+
+    async function toggleClaimPacking(itemId) {
+      state.db = await callAPI({ action: "toggleClaimPacking", eventId: state.selectedEventId, itemId, userId: state.currentUser.id });
+      renderEventDetail();
+    }
+
+    // --- 3A: Fun Spin Wheel ---
+    function drawSpinWheel(ev) {
+      const canvas = document.getElementById("spinWheelCanvas");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      const members = ev.participants.map(p => (state.db.users.find(u => u.id === p.userId) || { name: p.userId }).name);
+      if (members.length === 0) return;
+
+      const colors = ["#6366f1", "#ec4899", "#f59e0b", "#10b981", "#06b6d4", "#8b5cf6"];
+      const arc = (2 * Math.PI) / members.length;
+      ctx.clearRect(0, 0, 176, 176);
+
+      members.forEach((name, i) => {
+        const angle = i * arc - Math.PI / 2;
+        ctx.beginPath();
+        ctx.fillStyle = colors[i % colors.length];
+        ctx.moveTo(88, 88);
+        ctx.arc(88, 88, 86, angle, angle + arc);
+        ctx.fill();
+
+        ctx.save();
+        ctx.translate(88, 88);
+        ctx.rotate(angle + arc / 2);
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "bold 11px Prompt, sans-serif";
+        ctx.fillText(name.slice(0, 8), 24, 4);
+        ctx.restore();
+      });
+    }
+
+    function spinTheWheel() {
+      const ev = state.db.events.find(x => x.id === state.selectedEventId);
+      const members = ev.participants.map(p => (state.db.users.find(u => u.id === p.userId) || { name: p.userId }).name);
+      if (members.length === 0) return;
+
+      const extraDeg = Math.floor(Math.random() * 360) + 1440; // หมุนอย่างน้อย 4 รอบ
+      state.wheelRotation += extraDeg;
+      const canvas = document.getElementById("spinWheelCanvas");
+      canvas.style.transform = `rotate(${state.wheelRotation}deg)`;
+      document.getElementById("wheelResultText").innerText = "กำลังสุ่ม... 🎲";
+
+      setTimeout(() => {
+        const normalizedDeg = (360 - (state.wheelRotation % 360)) % 360;
+        const sliceDeg = 360 / members.length;
+        const winnerIdx = Math.floor(normalizedDeg / sliceDeg) % members.length;
+        document.getElementById("wheelResultText").innerText = `🎉 ผู้โชคดีคือ: ${members[winnerIdx]}!`;
+      }, 3600);
+    }
+
+    // --- 3C: Mini Scoreboard & Challenges ---
+    function renderScoreboard(ev) {
+      const scores = ev.scores || {};
+      const list = ev.participants.map(p => {
+        const u = state.db.users.find(x => x.id === p.userId) || { id: p.userId, name: p.userId };
+        return { id: u.id, name: u.name, score: scores[u.id] || 0 };
+      }).sort((a, b) => b.score - a.score);
+
+      document.getElementById("scoreboardList").innerHTML = list.map((item, idx) => `
+        <div class="flex justify-between items-center p-2.5 rounded-2xl border ${idx === 0 ? 'bg-amber-50 border-amber-300' : 'bg-white border-slate-100'}">
+          <div class="flex items-center gap-2">
+            <span class="font-extrabold text-sm ${idx === 0 ? 'text-amber-500' : 'text-slate-400'}">${idx === 0 ? '👑' : `#${idx + 1}`}</span>
+            <span class="font-bold text-slate-800">${item.name}</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button onclick="changeScore('${item.id}', -1)" class="w-6 h-6 rounded-lg bg-slate-100 hover:bg-slate-200 font-extrabold text-slate-600">-</button>
+            <span class="font-extrabold text-sm text-indigo-600 w-7 text-center">${item.score}</span>
+            <button onclick="changeScore('${item.id}', 1)" class="w-6 h-6 rounded-lg bg-indigo-600 hover:bg-indigo-700 font-extrabold text-white">+</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    async function changeScore(userId, delta) {
+      state.db = await callAPI({ action: "updateScore", eventId: state.selectedEventId, userId, delta });
+      renderEventDetail();
+    }
+
+    // --- 3B: Live Photo Wall / Memory Feed ---
+    function renderMemoriesWall(ev) {
+      const mems = ev.memories || [];
+      const container = document.getElementById("memoriesWallList");
+      if (mems.length === 0) {
+        container.innerHTML = `<p class="text-slate-400 text-center py-4">ยังไม่มีรูปถ่ายหน้างาน อัปโหลดรูปแรกเลย!</p>`;
+        return;
+      }
+      container.innerHTML = mems.map(m => {
+        const u = state.db.users.find(x => x.id === m.userId) || { name: m.userId };
+        return `
+          <div class="p-2.5 rounded-2xl bg-white border border-slate-100 shadow-sm space-y-1.5">
+            <div class="flex justify-between text-[10px] text-slate-400">
+              <span class="font-extrabold text-cyan-700">📸 ${u.name}</span>
+              <span>${m.time}</span>
+            </div>
+            ${m.imgData ? `<img src="${m.imgData}" class="w-full h-32 object-cover rounded-xl border">` : ''}
+            <p class="text-slate-800 font-medium">${m.caption}</p>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function submitMemory() {
+      const caption = document.getElementById("memCaptionInput").value.trim();
+      const fileInput = document.getElementById("memPhotoInput");
+      if (!caption && fileInput.files.length === 0) return alert("กรุณาพิมพ์แคปชันหรือเลือกรูปภาพ");
+
+      let imgData = "";
+      if (fileInput.files.length > 0) {
+        imgData = await compressImage(fileInput.files[0]); // ย่อขนาดภาพอัตโนมัติให้บันทึกได้ไว
+      }
+
+      state.db = await callAPI({
+        action: "addMemory",
+        eventId: state.selectedEventId,
+        userId: state.currentUser.id,
+        caption: caption || "บรรยากาศหน้างาน 🔥",
+        imgData
+      });
+      document.getElementById("memCaptionInput").value = "";
+      document.getElementById("memPhotoInput").value = "";
+      renderEventDetail();
+    }
+
+    function compressImage(file) {
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement("canvas");
+            const maxW = 320;
+            const scale = Math.min(1, maxW / img.width);
+            canvas.width = img.width * scale;
+            canvas.height = img.height * scale;
+            canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL("image/jpeg", 0.6));
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    // ==========================================
+    // 5. HOST CONTROLS & EXPENSE SPLITTING
+    // ==========================================
     function openEditMaxModal(currentMax) {
       document.getElementById("inputNewMaxPeople").value = currentMax;
       openModal("editMaxModal");
@@ -958,7 +1351,6 @@
     async function submitNewMaxPeople() {
       const maxPeople = Number(document.getElementById("inputNewMaxPeople").value);
       if (maxPeople < 1) return alert("จำนวนคนต้องมากกว่า 0");
-
       state.db = await callAPI({ action: "updateMaxPeople", eventId: state.selectedEventId, maxPeople });
       closeModal("editMaxModal");
       renderNotifications();
@@ -971,29 +1363,23 @@
       const availableUsers = state.db.users.filter(u => !existingIds.includes(u.id));
 
       const container = document.getElementById("inviteUsersList");
-      if (availableUsers.length === 0) {
-        container.innerHTML = `<div class="text-center py-6 text-xs text-slate-400">สมาชิกทุกคนในระบบอยู่ในห้องนี้ครบแล้วครับ 🎉</div>`;
-      } else {
-        container.innerHTML = availableUsers.map(u => `
-          <label class="flex items-center justify-between p-3 rounded-2xl border border-slate-200 hover:border-cyan-400 cursor-pointer transition">
+      container.innerHTML = availableUsers.length === 0
+        ? `<div class="text-center py-6 text-xs text-slate-400">สมาชิกทุกคนอยู่ในห้องนี้ครบแล้ว 🎉</div>`
+        : availableUsers.map(u => `
+          <label class="flex items-center justify-between p-3 rounded-2xl border border-slate-200 hover:border-cyan-400 cursor-pointer">
             <div class="flex items-center gap-2.5">
               <input type="checkbox" class="invite-cb w-4 h-4 accent-cyan-600" value="${u.id}">
-              <div>
-                <p class="font-bold text-sm text-slate-800">${u.name}</p>
-                <p class="text-[11px] text-slate-400">@${u.username} • ${u.role}</p>
-              </div>
+              <div><p class="font-bold text-sm">${u.name}</p><p class="text-[11px] text-slate-400">@${u.username} • ${u.role}</p></div>
             </div>
             <span class="text-[10px] bg-cyan-50 text-cyan-700 font-extrabold px-2.5 py-1 rounded-full">+ เลือก</span>
           </label>
         `).join("");
-      }
       openModal("inviteModal");
     }
 
     async function submitInviteMembers() {
       const userIds = Array.from(document.querySelectorAll(".invite-cb:checked")).map(cb => cb.value);
       if (userIds.length === 0) return alert("กรุณาเลือกเพื่อนอย่างน้อย 1 คน");
-
       state.db = await callAPI({ action: "inviteMembers", eventId: state.selectedEventId, userIds });
       closeModal("inviteModal");
       renderNotifications();
@@ -1014,12 +1400,7 @@
     }
 
     async function advanceStatus(newStatus) {
-      state.db = await callAPI({
-        action: "updateStatus",
-        eventId: state.selectedEventId,
-        newStatus,
-        actorName: `${state.currentUser.name}`
-      });
+      state.db = await callAPI({ action: "updateStatus", eventId: state.selectedEventId, newStatus, actorName: `${state.currentUser.name}` });
       renderNotifications();
       renderEventDetail();
     }
@@ -1032,14 +1413,7 @@
     async function submitItinerary() {
       const place = document.getElementById("itPlace").value.trim();
       if (!place) return;
-      state.db = await callAPI({
-        action: "addItinerary",
-        eventId: state.selectedEventId,
-        day: document.getElementById("itDay").value,
-        time: document.getElementById("itTime").value,
-        place,
-        userId: state.currentUser.id
-      });
+      state.db = await callAPI({ action: "addItinerary", eventId: state.selectedEventId, day: document.getElementById("itDay").value, time: document.getElementById("itTime").value, place, userId: state.currentUser.id });
       closeModal("itineraryModal");
       renderEventDetail();
     }
@@ -1049,9 +1423,6 @@
       renderEventDetail();
     }
 
-    // ==========================================
-    // 4. EXPENSE SPLITTING & DELETE EXPENSE
-    // ==========================================
     function renderExpensesAndSettlement(ev, isHost) {
       let bal = {};
       ev.participants.forEach(p => bal[p.userId] = 0);
@@ -1109,11 +1480,7 @@
                 </div>
                 <div class="flex items-center gap-2">
                   <span class="font-extrabold text-pink-600 text-sm">${exp.totalAmount.toLocaleString()} ฿</span>
-                  ${isHost ? `
-                    <button onclick="deleteExpense('${exp.id}', '${exp.title}')" class="bg-rose-100 hover:bg-rose-500 hover:text-white text-rose-600 px-2 py-1 rounded-lg text-[10px] font-extrabold transition" title="ลบบิลนี้ (เฉพาะ Host)">
-                      🗑️ ลบ
-                    </button>
-                  ` : ''}
+                  ${isHost ? `<button onclick="deleteExpense('${exp.id}', '${exp.title}')" class="bg-rose-100 hover:bg-rose-500 hover:text-white text-rose-600 px-2 py-1 rounded-lg text-[10px] font-extrabold transition">🗑️ ลบ</button>` : ''}
                 </div>
               </div>
               <div class="mt-1.5 pt-1.5 border-t border-slate-100">${detHtml}</div>
@@ -1123,7 +1490,7 @@
     }
 
     async function deleteExpense(expenseId, title) {
-      if (!confirm(`ต้องการลบบิล "${title}" ใช่หรือไม่? (ยอดโอนจะถูกคำนวณใหม่ทันที)`)) return;
+      if (!confirm(`ต้องการลบบิล "${title}" ใช่หรือไม่?`)) return;
       state.db = await callAPI({ action: "deleteExpense", eventId: state.selectedEventId, expenseId });
       renderNotifications();
       renderEventDetail();
@@ -1207,22 +1574,14 @@
         if (details.length === 0) return alert("กรุณาเพิ่มรายการอย่างน้อย 1 รายการ");
       }
 
-      state.db = await callAPI({
-        action: "addExpense",
-        eventId: state.selectedEventId,
-        title,
-        totalAmount,
-        paidBy: document.getElementById("exPaidBy").value,
-        splitType: state.splitMode,
-        details
-      });
+      state.db = await callAPI({ action: "addExpense", eventId: state.selectedEventId, title, totalAmount, paidBy: document.getElementById("exPaidBy").value, splitType: state.splitMode, details });
       closeModal("expenseModal");
       renderNotifications();
       renderEventDetail();
     }
 
     // ==========================================
-    // 5. DASHBOARD & CHARTS
+    // 6. DASHBOARD & ADMIN PANEL
     // ==========================================
     function renderDashboard() {
       const events = state.db.events || [];
@@ -1244,13 +1603,8 @@
       state.charts.monthly = new Chart(document.getElementById("monthlyChart"), {
         type: "bar",
         data: {
-          labels: ["ส.ค.", "ก.ย.", "ต.ค.", "พ.ย. (ปัจจุบัน)"],
-          datasets: [{
-            label: "ยอดเงินหมุนเวียน (บาท)",
-            data: [4200, 6800, 5400, totalMoney || 3500],
-            backgroundColor: ["#6366f1", "#8b5cf6", "#ec4899", "#f59e0b"],
-            borderRadius: 10
-          }]
+          labels: ["ก.ย.", "ต.ค.", "พ.ย.", "ธ.ค. (ปัจจุบัน)"],
+          datasets: [{ label: "ยอดเงินหมุนเวียน (บาท)", data: [4200, 6800, 5400, totalMoney || 3500], backgroundColor: ["#6366f1", "#8b5cf6", "#ec4899", "#f59e0b"], borderRadius: 10 }]
         },
         options: { responsive: true, plugins: { legend: { display: false } } }
       });
@@ -1258,13 +1612,7 @@
       if (state.charts.category) state.charts.category.destroy();
       state.charts.category = new Chart(document.getElementById("categoryChart"), {
         type: "doughnut",
-        data: {
-          labels: ["ทริปเที่ยว (Trip)", "ตี้กีฬา/กิจกรรม (Sport)"],
-          datasets: [{
-            data: [tripCount, sportCount],
-            backgroundColor: ["#6366f1", "#ec4899"]
-          }]
-        }
+        data: { labels: ["ทริปเที่ยว (Trip)", "ตี้กีฬา/กิจกรรม (Sport)"], datasets: [{ data: [tripCount, sportCount], backgroundColor: ["#6366f1", "#ec4899"] }] }
       });
 
       document.getElementById("dashboardLogs").innerHTML = (state.db.notifications || []).map(n => `
@@ -1275,9 +1623,6 @@
       `).join("");
     }
 
-    // ==========================================
-    // 6. ADMIN PANEL
-    // ==========================================
     function renderAdminPanel() {
       document.getElementById("adminWebhookInput").value = state.db.settings?.webhookUrl || "";
       document.getElementById("adminUsersTable").innerHTML = state.db.users.map(u => `
