@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>GroupSync Fun Trip & Sport - จัดทริป ตี้กีฬา ร้านค้า & หารเงิน</title>
+  <title>GroupSync Fun Trip & Sport - จัดทริป ตี้กีฬา สปอนเซอร์ร้านค้า & หารเงิน</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
@@ -29,8 +29,8 @@
     .btn-emerald { background: linear-gradient(135deg, #10b981 0%, #059669 100%); }
     .btn-rose { background: linear-gradient(135deg, #f43f5e 0%, #e11d48 100%); }
     .btn-amber { background: linear-gradient(135deg, #f59e0b 0%, #ea580c 100%); }
+    .btn-sponsor { background: linear-gradient(135deg, #0d9488 0%, #059669 50%, #10b981 100%); }
 
-    /* Animations */
     @keyframes floatSlow { 0%, 100% { transform: translateY(0px) rotate(0deg); } 50% { transform: translateY(-10px) rotate(3deg); } }
     @keyframes bounceJoy { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-8px) scale(1.06); } }
     @keyframes driveCamper { 0% { transform: translateX(-120%); } 100% { transform: translateX(115vw); } }
@@ -59,6 +59,13 @@
   </style>
 </head>
 <body class="text-slate-800">
+
+  <!-- Toast Notification -->
+  <div id="toastBox" class="fixed bottom-5 right-5 z-50 hidden">
+    <div id="toastMsg" class="bg-slate-900/95 text-white text-xs font-extrabold px-4 py-3 rounded-2xl shadow-2xl border border-white/15 flex items-center gap-2 anim-pop">
+      ✨ แจ้งเตือน
+    </div>
+  </div>
 
   <!-- Loading Overlay -->
   <div id="loading" class="fixed inset-0 bg-indigo-950/65 backdrop-blur-md z-50 flex flex-col items-center justify-center hidden">
@@ -129,7 +136,7 @@
         <h1 class="text-2xl font-extrabold bg-gradient-to-r from-violet-600 via-pink-600 to-amber-600 bg-clip-text text-transparent">
           GroupSync Fun Trip!
         </h1>
-        <p class="text-xs text-slate-500 mt-1">ชวนแก๊งเพื่อน จัดทริป ตีแบด ร้านค้า & หารเงิน</p>
+        <p class="text-xs text-slate-500 mt-1">ชวนแก๊งเพื่อน จัดทริป ตีแบด สปอนเซอร์ร้านค้า & หารเงิน</p>
       </div>
 
       <div class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1.5 rounded-2xl mb-5">
@@ -162,7 +169,7 @@
               👤 User (Host)<br><span class="text-[10px] font-normal opacity-90">นนท์ • เจ้าของห้อง</span>
             </button>
             <button onclick="quickLogin('provider', '123')" class="p-2.5 rounded-xl btn-amber text-white font-bold shadow-md hover:opacity-95 transition">
-              🏪 Provider<br><span class="text-[10px] font-normal opacity-90">ระบบร้านค้า/สนาม</span>
+              🏪 Provider<br><span class="text-[10px] font-normal opacity-90">ร้านค้า & สปอนเซอร์</span>
             </button>
             <button onclick="quickLogin('admin', '123')" class="p-2.5 rounded-xl bg-gradient-to-br from-purple-600 to-pink-600 text-white font-bold shadow-md hover:opacity-95 transition">
               🛡️ Admin<br><span class="text-[10px] font-normal opacity-90">ผู้ดูแลระบบ</span>
@@ -191,7 +198,7 @@
           <label class="block text-xs font-bold text-slate-600 mb-1">ประเภทบัญชี (Role) *</label>
           <select id="regRole" class="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 font-bold text-violet-700">
             <option value="User">👤 ผู้ใช้ทั่วไป (User) - สร้างทริป/เป็นโฮส/หารเงิน</option>
-            <option value="Provider">🏪 ผู้ให้บริการ/ร้านค้า (Provider) - จัดการคอร์ท & โปรโมชัน</option>
+            <option value="Provider">🏪 ร้านค้า/ผู้ให้บริการ (Provider) - สปอนเซอร์กลุ่ม & คอร์ท</option>
           </select>
         </div>
         <div>
@@ -222,11 +229,9 @@
         </div>
 
         <div class="flex flex-wrap items-center gap-2 text-xs">
-          <!-- เมนูเฉพาะร้านค้า (Provider) -->
           <button onclick="switchMainPage('page-provider')" id="menu-provider" class="nav-btn btn-amber text-white px-3.5 py-2 rounded-xl font-extrabold shadow hidden">
-            🏪 จัดการร้านค้า & คิวสนาม
+            🏪 ร้านค้า & สปอนเซอร์
           </button>
-
           <button onclick="switchMainPage('page-events')" id="menu-events" class="nav-btn btn-vibrant text-white px-3.5 py-2 rounded-xl font-extrabold shadow">
             🎉 กิจกรรม & หารเงิน
           </button>
@@ -260,25 +265,23 @@
 
     <main class="max-w-5xl mx-auto px-4 pt-6">
 
-      <!-- ==================== PAGE PROVIDER: ระบบจัดการร้านค้า & สนามแบบครบวงจร ==================== -->
+      <!-- ==================== PAGE PROVIDER: ระบบร้านค้า & สปอนเซอร์กลุ่ม ==================== -->
       <div id="page-provider" class="main-page hidden space-y-6">
         
-        <!-- Animated Storefront Hero Banner -->
+        <!-- Storefront Hero Banner -->
         <div class="relative rounded-3xl bg-gradient-to-r from-amber-500 via-orange-500 to-rose-500 text-white p-6 shadow-xl overflow-hidden">
           <div class="absolute top-3 right-8 text-5xl opacity-35 anim-bounce-joy select-none">🏟️</div>
-          <div class="absolute bottom-3 right-28 text-4xl opacity-45 anim-wiggle select-none">🏸</div>
-          <div class="absolute top-6 left-1/2 text-3xl opacity-30 anim-float select-none">✨</div>
+          <div class="absolute bottom-3 right-28 text-4xl opacity-45 anim-wiggle select-none">🤝</div>
 
           <div class="relative z-10 flex flex-wrap justify-between items-center gap-4">
             <div>
               <span class="inline-flex items-center gap-1.5 text-[11px] font-extrabold bg-black/20 backdrop-blur-sm px-3 py-1 rounded-full mb-2">
-                🏪 MERCHANT & ARENA CONTROL HUB
+                🏪 MERCHANT & GROUP SPONSOR HUB
               </span>
-              <h2 id="provShopTitle" class="text-2xl md:text-3xl font-extrabold tracking-tight">ศูนย์จัดการร้านค้า & คิวสนาม</h2>
-              <p class="text-xs text-white/90 mt-1">ควบคุมสถานะคอร์ท/โต๊ะ สร้างคูปองโปรโมชันเรียกลูกค้า และกดรับคิวจองได้ทันที</p>
+              <h2 id="provShopTitle" class="text-2xl md:text-3xl font-extrabold tracking-tight">ศูนย์จัดการร้านค้า & สปอนเซอร์กลุ่ม</h2>
+              <p class="text-xs text-white/90 mt-1">เข้าจอยกลุ่มลูกค้าในฐานะสปอนเซอร์ แจกโค้ดส่วนลด สร้างภารกิจร่วมสนุก และคุมคิวคอร์ท</p>
             </div>
 
-            <!-- Live Store Status Switcher -->
             <div class="bg-white/15 backdrop-blur-md p-3 rounded-2xl border border-white/25 space-y-1.5">
               <p class="text-[10px] font-extrabold uppercase tracking-wider text-amber-100">สถานะหน้าร้าน (Live Status)</p>
               <div class="flex gap-1.5 text-xs">
@@ -292,18 +295,18 @@
 
         <!-- Merchant KPIs -->
         <div class="grid grid-cols-2 md:grid-cols-4 gap-3.5">
+          <div class="glass-panel p-4 rounded-3xl shadow-md border-l-4 border-teal-500">
+            <p class="text-xs font-bold text-slate-500">กลุ่มที่เป็นสปอนเซอร์</p>
+            <h3 id="provKpiSponsors" class="text-2xl font-extrabold text-teal-600 mt-1">0</h3>
+            <span class="text-[11px] font-bold text-slate-400">แคมเปญร่วมสนุกในกลุ่ม</span>
+          </div>
           <div class="glass-panel p-4 rounded-3xl shadow-md border-l-4 border-orange-500">
             <p class="text-xs font-bold text-slate-500">คอร์ท / โต๊ะทั้งหมด</p>
             <h3 id="provKpiCourts" class="text-2xl font-extrabold text-slate-900 mt-1">0</h3>
             <span id="provKpiAvailCourts" class="text-[11px] font-bold text-emerald-600">ว่าง 0 ช่อง</span>
           </div>
-          <div class="glass-panel p-4 rounded-3xl shadow-md border-l-4 border-pink-500">
-            <p class="text-xs font-bold text-slate-500">ก๊วนลูกค้าที่จองเข้ามา</p>
-            <h3 id="provKpiBookings" class="text-2xl font-extrabold text-slate-900 mt-1">0</h3>
-            <span class="text-[11px] font-bold text-pink-600">กลุ่มกิจกรรมในระบบ</span>
-          </div>
           <div class="glass-panel p-4 rounded-3xl shadow-md border-l-4 border-violet-500">
-            <p class="text-xs font-bold text-slate-500">โปรโมชันที่เปิดใช้งาน</p>
+            <p class="text-xs font-bold text-slate-500">โปรโมชันกลางร้านค้า</p>
             <h3 id="provKpiPromos" class="text-2xl font-extrabold text-slate-900 mt-1">0</h3>
             <span class="text-[11px] font-bold text-violet-600">คูปองส่วนลดก๊วน</span>
           </div>
@@ -312,6 +315,17 @@
             <h3 id="provKpiRevenue" class="text-2xl font-extrabold text-emerald-600 mt-1">0 ฿</h3>
             <span class="text-[11px] font-bold text-slate-400">จากบิลค่าสนาม/อาหาร</span>
           </div>
+        </div>
+
+        <!-- NEW: 🤝 สปอนเซอร์กลุ่ม & สร้างภารกิจร่วมสนุก -->
+        <div class="glass-panel p-5 rounded-3xl shadow-md border-t-4 border-teal-500 space-y-4">
+          <div class="flex flex-wrap justify-between items-center gap-2">
+            <div>
+              <h3 class="font-extrabold text-base text-slate-900">🤝 ก๊วนลูกค้าในระบบ — กดเข้าจอย & เป็นสปอนเซอร์แจกโค้ด/ภารกิจ</h3>
+              <p class="text-xs text-slate-500">ร้านค้าสามารถกด <b>"🤝 สปอนเซอร์ & จอยกลุ่ม"</b> เพื่อเข้าไปร่วมสนุก แจกโค้ดส่วนลด และสร้างภารกิจให้สมาชิกทำได้ทันที!</p>
+            </div>
+          </div>
+          <div id="provBookingsList" class="grid md:grid-cols-2 gap-3.5 text-xs"></div>
         </div>
 
         <!-- Interactive Court / Table Live Board -->
@@ -328,32 +342,18 @@
           <div id="provCourtsGrid" class="grid sm:grid-cols-2 md:grid-cols-4 gap-3.5"></div>
         </div>
 
-        <!-- 2 Columns: Incoming Customer Bookings & Promo Generator -->
-        <div class="grid md:grid-cols-2 gap-5">
-          
-          <!-- Left: กระดานรับคิว & ยืนยันการจองของลูกค้า -->
-          <div class="glass-panel p-5 rounded-3xl shadow-md space-y-3">
+        <!-- Promo Generator -->
+        <div class="glass-panel p-5 rounded-3xl shadow-md space-y-3">
+          <div class="flex justify-between items-center">
             <div>
-              <h3 class="font-extrabold text-base text-slate-900">📋 คิวจอง & ก๊วนลูกค้าในระบบ</h3>
-              <p class="text-xs text-slate-500">ร้านค้ากดยืนยันคิว (Confirm) หรือเปิดใช้งานหน้างาน (In Progress) ให้ลูกค้าได้ทันที</p>
+              <h3 class="font-extrabold text-base text-slate-900">🎁 คูปองส่วนลดกลางของร้านค้า</h3>
+              <p class="text-xs text-slate-500">โปรโมชันที่เปิดอยู่จะไปโชว์ในหน้าหลักของลูกค้าและใช้ลดราคาในบิลหารเงินได้อัตโนมัติ</p>
             </div>
-            <div id="provBookingsList" class="space-y-3 max-h-96 overflow-y-auto pr-1 text-xs"></div>
+            <button onclick="openModal('addPromoModal')" class="bg-violet-600 hover:bg-violet-700 text-white text-xs font-extrabold px-4 py-2 rounded-xl shadow">
+              + สร้างโปรกลางใหม่
+            </button>
           </div>
-
-          <!-- Right: ระบบสร้างคูปอง & โปรโมชันเรียกลูกค้า -->
-          <div class="glass-panel p-5 rounded-3xl shadow-md space-y-3">
-            <div class="flex justify-between items-center">
-              <div>
-                <h3 class="font-extrabold text-base text-slate-900">🎁 คูปอง & โปรโมชันเรียกก๊วน</h3>
-                <p class="text-xs text-slate-500">โปรโมชันที่เปิดอยู่จะไปโชว์ในหน้าหลักของลูกค้าอัตโนมัติ!</p>
-              </div>
-              <button onclick="openModal('addPromoModal')" class="bg-violet-600 hover:bg-violet-700 text-white text-xs font-extrabold px-3.5 py-2 rounded-xl shadow">
-                + สร้างโปรใหม่
-              </button>
-            </div>
-            <div id="provPromosList" class="space-y-2.5 max-h-96 overflow-y-auto pr-1 text-xs"></div>
-          </div>
-
+          <div id="provPromosList" class="grid sm:grid-cols-2 gap-3 text-xs"></div>
         </div>
       </div>
 
@@ -442,7 +442,7 @@
       <!-- ==================== PAGE C: EVENTS & EXPENSE SPLITTING ==================== -->
       <div id="page-events" class="main-page">
         
-        <!-- Sub-view 1: รายการทริป & ตี้กีฬา + โปรโมชันจากร้านค้า -->
+        <!-- Sub-view 1: รายการทริป & ตี้กีฬา -->
         <div id="eventsListView" class="space-y-5">
           <div class="relative rounded-3xl bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-500 text-white p-6 shadow-xl overflow-hidden">
             <div class="absolute top-3 right-8 text-4xl anim-float select-none">☀️</div>
@@ -455,7 +455,7 @@
                   ✨ Ready for Adventure!
                 </span>
                 <h2 class="text-2xl md:text-3xl font-extrabold tracking-tight">ทริปเที่ยว & ตี้กีฬาสุดมันส์</h2>
-                <p id="roleWelcomeText" class="text-xs text-white/90 mt-1 font-medium">เลือกฟีเจอร์สนุกๆ ประจำทริปและหารเงินจบในที่เดียว!</p>
+                <p id="roleWelcomeText" class="text-xs text-white/90 mt-1 font-medium">เลือกฟีเจอร์สนุกๆ ทำภารกิจสปอนเซอร์ และหารเงินจบในที่เดียว!</p>
               </div>
               <button onclick="openModal('createEventModal')" class="bg-amber-300 hover:bg-amber-200 text-slate-950 text-xs md:text-sm font-extrabold px-5 py-3.5 rounded-2xl shadow-xl transition transform hover:scale-105 flex items-center gap-2">
                 <span class="text-lg anim-bounce-joy">🏕️</span> + สร้างทริป / เปิดตี้ใหม่
@@ -471,7 +471,7 @@
             </div>
           </div>
 
-          <!-- แถบโปรโมชัน & คูปองจากร้านค้าพาร์ทเนอร์ (ดึงจากระบบ Provider อัตโนมัติ) -->
+          <!-- แถบโปรโมชันจากร้านค้าพาร์ทเนอร์ -->
           <div id="userPromosStrip" class="hidden space-y-2">
             <div class="flex items-center justify-between">
               <span class="text-xs font-extrabold text-amber-800 flex items-center gap-1.5">🎁 ดีลพิเศษ & คูปองส่วนลดจากร้านค้าพาร์ทเนอร์</span>
@@ -480,17 +480,29 @@
             <div id="userPromosList" class="grid sm:grid-cols-2 gap-3"></div>
           </div>
 
+          <!-- Filter Pills -->
+          <div class="flex flex-wrap gap-2 text-xs">
+            <button onclick="setEventFilter('ALL')" id="flt-ALL" class="px-3.5 py-1.5 rounded-full font-extrabold bg-violet-600 text-white shadow">🌟 ทั้งหมด</button>
+            <button onclick="setEventFilter('Trip')" id="flt-Trip" class="px-3.5 py-1.5 rounded-full font-bold bg-white text-slate-600 hover:bg-violet-50">✈️ ทริปเที่ยว</button>
+            <button onclick="setEventFilter('Sport')" id="flt-Sport" class="px-3.5 py-1.5 rounded-full font-bold bg-white text-slate-600 hover:bg-violet-50">🏸 กีฬา/กิจกรรม</button>
+            <button onclick="setEventFilter('SPONSORED')" id="flt-SPONSORED" class="px-3.5 py-1.5 rounded-full font-bold bg-white text-teal-700 hover:bg-teal-50">🤝 ห้องที่มีสปอนเซอร์</button>
+          </div>
+
           <div id="eventsGrid" class="grid md:grid-cols-2 gap-4"></div>
         </div>
 
-        <!-- Sub-view 2: รายละเอียดทริป + โมดูลเสริมขั้น 2 & 3 -->
+        <!-- Sub-view 2: รายละเอียดทริป + สปอนเซอร์ & ภารกิจ + โมดูลเสริม -->
         <div id="eventDetailView" class="hidden space-y-5">
           <div class="flex flex-wrap justify-between items-center gap-2">
             <button onclick="closeEventDetail()" class="bg-white px-4 py-2 rounded-xl shadow-sm text-xs text-violet-700 font-extrabold hover:bg-violet-50 inline-flex items-center gap-1 border border-violet-100">
               ← กลับหน้ารายการทั้งหมด
             </button>
 
-            <div class="flex items-center gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <!-- ปุ่มเฉพาะร้านค้า: กดเป็นสปอนเซอร์และจอยห้องนี้ได้ทันทีจากหน้าห้อง -->
+              <button id="btnProviderSponsorThis" onclick="openSponsorModalForCurrent()" class="btn-sponsor text-white text-xs font-extrabold px-4 py-2 rounded-xl shadow-md hidden">
+                🤝 สปอนเซอร์ & จอยกลุ่มนี้
+              </button>
               <button id="btnConfigModules" onclick="openConfigModulesModal()" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold px-4 py-2 rounded-xl shadow-md hidden">
                 ⚙️ เลือกฟีเจอร์ขั้น 2 & 3
               </button>
@@ -500,6 +512,7 @@
             </div>
           </div>
 
+          <!-- Header Card -->
           <div class="glass-panel rounded-3xl shadow-lg overflow-hidden">
             <div class="h-2.5 btn-vibrant"></div>
             <div class="p-5">
@@ -524,6 +537,14 @@
                 <div id="step-Completed" class="p-2.5 rounded-2xl border font-bold transition">4. Completed 🎉<br><span class="font-normal text-[10px]">จบงาน/เคลียร์เงิน</span></div>
               </div>
             </div>
+          </div>
+
+          <!-- 🤝 SPONSOR & GROUP MISSION ZONE (แสดงเมื่อมีร้านค้าเข้าสปอนเซอร์กลุ่มนี้) -->
+          <div id="zone-sponsors" class="hidden space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="bg-teal-600 text-white text-xs font-extrabold px-3.5 py-1 rounded-full shadow-sm">🤝 สปอนเซอร์ผู้สนับสนุนกลุ่ม & ภารกิจร่วมสนุก</span>
+            </div>
+            <div id="detSponsorsList" class="grid md:grid-cols-2 gap-4"></div>
           </div>
 
           <!-- ZONE STEP 2 -->
@@ -579,7 +600,7 @@
 
               <div id="mod-3C" class="glass-panel p-5 rounded-3xl shadow-md border-t-4 border-indigo-500 hidden">
                 <h4 class="font-extrabold text-sm text-slate-900 mb-1">🏆 กระดานนับแต้ม / แข่งขัน</h4>
-                <p class="text-[11px] text-slate-500 mb-3">นับจำนวนเกมที่ชนะ หรือคะแนนชาเลนจ์</p>
+                <p class="text-[11px] text-slate-500 mb-3">นับจำนวนเกมที่ชนะ หรือคะแนนภารกิจ</p>
                 <div id="scoreboardList" class="space-y-2 max-h-60 overflow-y-auto text-xs"></div>
               </div>
 
@@ -605,7 +626,7 @@
                 <div class="flex flex-wrap justify-between items-center gap-2 mb-3">
                   <div>
                     <h4 class="font-extrabold text-sm text-violet-950">👥 สมาชิกในแก๊ง & เช็กชื่อ</h4>
-                    <p id="hostMemberHint" class="text-[11px] text-slate-400">รายชื่อผู้เข้าร่วมทั้งหมด</p>
+                    <p id="hostMemberHint" class="text-[11px] text-slate-400">รายชื่อผู้เข้าร่วมทั้งหมด (รวมสปอนเซอร์ที่จอยห้อง)</p>
                   </div>
                   <div class="flex gap-1.5">
                     <button id="btnJoinSelf" onclick="joinSelf()" class="btn-emerald text-white text-xs px-3 py-1.5 rounded-xl font-extrabold shadow">+ เข้าร่วมเอง</button>
@@ -634,7 +655,7 @@
                 <div class="flex justify-between items-center mb-3">
                   <div>
                     <h4 class="font-extrabold text-sm text-violet-950">💸 รายการบิลหารเงิน</h4>
-                    <p class="text-[11px] text-slate-500">แบบหารเท่ากัน และ แบบแยกตามรายการ</p>
+                    <p class="text-[11px] text-slate-500">รองรับการใช้โค้ดส่วนลดจากสปอนเซอร์!</p>
                   </div>
                   <button onclick="openExpenseModal()" class="btn-vibrant text-white text-xs font-extrabold px-3.5 py-2 rounded-xl shadow">+ เพิ่มบิลหารเงิน</button>
                 </div>
@@ -649,6 +670,52 @@
   </div>
 
   <!-- ==================== MODALS ==================== -->
+
+  <!-- NEW Modal: สปอนเซอร์กลุ่ม & สร้างภารกิจ (Provider) -->
+  <div id="sponsorGroupModal" class="fixed inset-0 bg-indigo-950/65 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-3.5 text-sm">
+      <div class="flex items-center gap-2">
+        <span class="text-2xl">🤝</span>
+        <div>
+          <h3 class="font-extrabold text-lg text-slate-900">เข้าร่วม & สปอนเซอร์กลุ่มนี้</h3>
+          <p id="spTargetEventTitle" class="text-xs font-bold text-teal-600">กลุ่ม: -</p>
+        </div>
+      </div>
+
+      <input type="hidden" id="spTargetEventId">
+
+      <div class="grid grid-cols-2 gap-2">
+        <div>
+          <label class="block text-[11px] font-bold text-slate-600 mb-1">ตั้งโค้ดส่วนลดให้กลุ่ม *</label>
+          <input type="text" id="spPromoCode" placeholder="เช่น GANGVIP100" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs uppercase font-extrabold text-teal-700">
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-slate-600 mb-1">มูลค่าส่วนลด (บาท) *</label>
+          <input type="number" id="spDiscountAmt" value="100" min="0" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs font-extrabold text-pink-600">
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-[11px] font-bold text-slate-600 mb-1">🎯 ตั้งภารกิจร่วมสนุกในกลุ่ม *</label>
+        <input type="text" id="spMissionTitle" placeholder="เช่น เช็กชื่อครบทุกคน & โพสต์รูปหมู่หน้าสนาม" class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs">
+      </div>
+
+      <div>
+        <label class="block text-[11px] font-bold text-slate-600 mb-1">🎁 ของรางวัลเมื่อทำภารกิจสำเร็จ *</label>
+        <input type="text" id="spMissionReward" placeholder="เช่น แถมน้ำเกลือแร่ฟรี 1 แพ็ค + ใช้โค้ดลด 100 ฿" class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs">
+      </div>
+
+      <label class="flex items-center gap-2.5 bg-teal-50 p-3 rounded-2xl border border-teal-200 cursor-pointer text-xs">
+        <input type="checkbox" id="spAlsoJoin" class="w-4 h-4 accent-teal-600" checked>
+        <span class="font-bold text-teal-900">กดเข้าจอยเป็นสมาชิกในห้องนี้ด้วย (ร่วมพูดคุย/โหวต/ดูบิลได้)</span>
+      </label>
+
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeModal('sponsorGroupModal')" class="px-4 py-2 text-xs font-bold text-slate-500">ยกเลิก</button>
+        <button onclick="submitSponsorGroup()" class="btn-sponsor text-white text-xs font-extrabold px-5 py-2.5 rounded-xl shadow-lg">ยืนยันสปอนเซอร์ & จอยกลุ่ม 🚀</button>
+      </div>
+    </div>
+  </div>
 
   <!-- Modal: เพิ่มคอร์ท / โต๊ะใหม่ (Provider) -->
   <div id="addCourtModal" class="fixed inset-0 bg-indigo-950/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
@@ -667,14 +734,15 @@
     </div>
   </div>
 
-  <!-- Modal: สร้างโปรโมชัน / คูปองใหม่ (Provider) -->
+  <!-- Modal: สร้างโปรโมชันกลาง (Provider) -->
   <div id="addPromoModal" class="fixed inset-0 bg-indigo-950/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
     <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl space-y-3 text-sm">
-      <h3 class="font-extrabold text-lg text-slate-900">🎁 สร้างคูปองโปรโมชันเรียกก๊วน</h3>
+      <h3 class="font-extrabold text-lg text-slate-900">🎁 สร้างคูปองส่วนลดกลางร้านค้า</h3>
       <div class="grid grid-cols-2 gap-2">
         <input type="text" id="newPromoCode" placeholder="โค้ด (เช่น VIP50) *" class="border border-slate-200 rounded-xl px-3 py-2 text-xs uppercase font-bold">
-        <input type="text" id="newPromoDiscount" placeholder="ส่วนลด (เช่น ลด 50 ฿) *" class="border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold text-pink-600">
+        <input type="number" id="newPromoAmount" placeholder="ส่วนลด (บาท) เช่น 50" class="border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold text-pink-600">
       </div>
+      <input type="text" id="newPromoDiscount" placeholder="ข้อความป้ายส่วนลด (เช่น ลด 50 ฿) *" class="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-xs">
       <input type="text" id="newPromoTitle" placeholder="เงื่อนไขโปรโมชัน (เช่น จอง 2 ชม. ขึ้นไป) *" class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs">
       <div class="flex justify-end gap-2 pt-2">
         <button onclick="closeModal('addPromoModal')" class="px-4 py-2 text-xs font-bold text-slate-500">ยกเลิก</button>
@@ -749,7 +817,7 @@
   <!-- Modal: ดึงเพื่อนเข้าห้อง -->
   <div id="inviteModal" class="fixed inset-0 bg-indigo-950/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
     <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4">
-      <h3 class="font-extrabold text-lg text-slate-900">➕ ดึงเพื่อนเข้าร่วมกลุ่ม</h3>
+      <h3 class="font-extrabold text-lg text-slate-900">➕ ดึงเพื่อนหรือร้านค้าเข้าร่วมกลุ่ม</h3>
       <div id="inviteUsersList" class="space-y-2 max-h-64 overflow-y-auto pr-1"></div>
       <div class="flex justify-end gap-2 pt-2 border-t">
         <button onclick="closeModal('inviteModal')" class="px-4 py-2 text-xs font-bold text-slate-500">ยกเลิก</button>
@@ -774,13 +842,21 @@
     </div>
   </div>
 
-  <!-- Modal: เพิ่มบิลหารเงิน 2 รูปแบบ -->
+  <!-- Modal: เพิ่มบิลหารเงิน 2 รูปแบบ + เลือกใช้โค้ดส่วนลดสปอนเซอร์ -->
   <div id="expenseModal" class="fixed inset-0 bg-indigo-950/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden overflow-y-auto">
-    <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl space-y-3.5 text-sm">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl space-y-3.5 text-sm my-6">
       <h3 class="font-extrabold text-lg text-slate-900">💸 เพิ่มบิลค่าใช้จ่าย</h3>
       <div class="grid grid-cols-2 gap-2">
         <input type="text" id="exTitle" placeholder="ชื่อบิล (เช่น ค่าสนาม, ค่าข้าว) *" class="border border-slate-200 rounded-xl px-3.5 py-2.5">
         <select id="exPaidBy" class="border border-slate-200 rounded-xl px-3.5 py-2.5 bg-white font-bold"></select>
+      </div>
+
+      <!-- ช่องเลือกโค้ดส่วนลดจากสปอนเซอร์ / ร้านค้า -->
+      <div class="bg-teal-50/80 p-3 rounded-2xl border border-teal-200 space-y-1.5">
+        <label class="block text-[11px] font-extrabold text-teal-800">🎟️ ใช้โค้ดส่วนลดจากสปอนเซอร์ / ร้านค้า (ไม่บังคับ):</label>
+        <select id="exPromoSelect" class="w-full bg-white border border-teal-200 rounded-xl px-3 py-2 text-xs font-bold text-teal-700">
+          <option value="0">-- ไม่ใช้โค้ดส่วนลด --</option>
+        </select>
       </div>
 
       <div class="grid grid-cols-2 gap-2 bg-slate-100 p-1.5 rounded-2xl">
@@ -789,7 +865,7 @@
       </div>
 
       <div id="boxEqual" class="bg-violet-50/70 p-4 rounded-2xl border border-violet-100 space-y-3">
-        <input type="number" id="exEqualAmt" placeholder="ยอดเงินรวมทั้งหมด (บาท) *" class="w-full border border-violet-200 rounded-xl px-3.5 py-2.5 bg-white font-extrabold text-violet-600 text-base">
+        <input type="number" id="exEqualAmt" placeholder="ยอดเงินรวมก่อนหักส่วนลด (บาท) *" class="w-full border border-violet-200 rounded-xl px-3.5 py-2.5 bg-white font-extrabold text-violet-600 text-base">
         <p class="text-xs font-bold text-slate-700">เลือกผู้ร่วมหาร:</p>
         <div id="equalCheckboxes" class="grid grid-cols-2 gap-2"></div>
       </div>
@@ -819,12 +895,21 @@
       db: null,
       currentUser: null,
       selectedEventId: null,
+      eventFilter: "ALL",
       splitMode: "Equal",
       itemCounter: 0,
       charts: {},
       countdownInterval: null,
       wheelRotation: 0
     };
+
+    function showToast(msg) {
+      const box = document.getElementById("toastBox");
+      document.getElementById("toastMsg").innerText = msg;
+      box.classList.remove("hidden");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => box.classList.add("hidden"), 3200);
+    }
 
     function showLoading(show) { document.getElementById("loading").classList.toggle("hidden", !show); }
     function openModal(id) { document.getElementById(id).classList.remove("hidden"); }
@@ -852,19 +937,14 @@
     }
 
     // ==========================================
-    // 1. AUTH & BOARDING PASS POP-UP
+    // 1. AUTH & BOARDING PASS
     // ==========================================
     function switchAuthTab(tab) {
       const isLogin = tab === "login";
       document.getElementById("authForm-login").classList.toggle("hidden", !isLogin);
       document.getElementById("authForm-register").classList.toggle("hidden", isLogin);
-
-      document.getElementById("tabBtn-login").className = isLogin
-        ? "py-2.5 text-xs font-extrabold rounded-xl bg-white text-violet-700 shadow-sm transition"
-        : "py-2.5 text-xs font-extrabold rounded-xl text-slate-500 hover:text-slate-800 transition";
-      document.getElementById("tabBtn-register").className = !isLogin
-        ? "py-2.5 text-xs font-extrabold rounded-xl bg-white text-pink-600 shadow-sm transition"
-        : "py-2.5 text-xs font-extrabold rounded-xl text-slate-500 hover:text-slate-800 transition";
+      document.getElementById("tabBtn-login").className = isLogin ? "py-2.5 text-xs font-extrabold rounded-xl bg-white text-violet-700 shadow-sm transition" : "py-2.5 text-xs font-extrabold rounded-xl text-slate-500 hover:text-slate-800 transition";
+      document.getElementById("tabBtn-register").className = !isLogin ? "py-2.5 text-xs font-extrabold rounded-xl bg-white text-pink-600 shadow-sm transition" : "py-2.5 text-xs font-extrabold rounded-xl text-slate-500 hover:text-slate-800 transition";
     }
 
     function quickLogin(username, password) {
@@ -876,7 +956,7 @@
     async function handleLogin() {
       const username = document.getElementById("loginUsername").value.trim();
       const password = document.getElementById("loginPassword").value.trim();
-      if (!username || !password) return alert("กรุณากรอกชื่อผู้ใช้และรหัสผ่าน");
+      if (!username || !password) return showToast("⚠️ กรุณากรอกชื่อผู้ใช้และรหัสผ่าน");
 
       const res = await callAPI({ action: "login", username, password });
       if (!res) return;
@@ -894,7 +974,7 @@
       const role = document.getElementById("regRole").value;
       const promptPay = document.getElementById("regPromptPay").value.trim();
 
-      if (!name || !username || !password) return alert("กรุณากรอกข้อมูลที่มีเครื่องหมาย * ให้ครบถ้วน");
+      if (!name || !username || !password) return showToast("⚠️ กรุณากรอกข้อมูลที่มีเครื่องหมาย * ให้ครบถ้วน");
 
       const res = await callAPI({ action: "register", name, username, password, role, promptPay });
       if (!res) return;
@@ -935,7 +1015,7 @@
     function applyRolePermissions() {
       const role = state.currentUser.role;
       document.getElementById("navRoleBadge").innerText = `${state.currentUser.name} • ${role}`;
-      document.getElementById("roleWelcomeText").innerText = `สวัสดี ${state.currentUser.name} (${role}) — สร้างทริป ชวนเพื่อนเข้าแก๊ง และรับโปรโมชันสุดคุ้ม!`;
+      document.getElementById("roleWelcomeText").innerText = `สวัสดี ${state.currentUser.name} (${role}) — สร้างทริป ทำภารกิจสปอนเซอร์ และหารเงิน!`;
       
       document.getElementById("menu-admin").classList.toggle("hidden", role !== "Admin");
       document.getElementById("menu-provider").classList.toggle("hidden", role !== "Provider" && role !== "Admin");
@@ -965,12 +1045,11 @@
     }
 
     // ==========================================
-    // 2. PROVIDER HUB (ระบบร้านค้า & สนาม)
+    // 2. PROVIDER HUB & GROUP SPONSORSHIP
     // ==========================================
     function renderProviderHub() {
-      document.getElementById("provShopTitle").innerText = `🏪 ${state.currentUser.name} — ศูนย์จัดการร้านค้า`;
+      document.getElementById("provShopTitle").innerText = `🏪 ${state.currentUser.name} — ศูนย์จัดการร้านค้า & สปอนเซอร์`;
 
-      // 1. Store Status Buttons
       const st = state.db.settings?.storeStatus || "Open";
       ["Open", "Busy", "Closed"].forEach(s => {
         const btn = document.getElementById(`stBtn-${s}`);
@@ -979,21 +1058,61 @@
           : "px-3 py-1.5 rounded-xl font-bold bg-black/20 text-white/80 hover:bg-black/30 transition";
       });
 
-      // 2. KPIs
       const courts = state.db.courts || [];
       const events = state.db.events || [];
       const promos = state.db.promos || [];
+      const sponsors = state.db.sponsors || [];
       const availCount = courts.filter(c => c.status === "Available").length;
       let totalRev = 0;
       events.forEach(ev => ev.expenses.forEach(ex => totalRev += Number(ex.totalAmount)));
 
+      document.getElementById("provKpiSponsors").innerText = sponsors.length;
       document.getElementById("provKpiCourts").innerText = courts.length;
       document.getElementById("provKpiAvailCourts").innerText = `ว่างพร้อมรับลูกค้า ${availCount} ช่อง`;
-      document.getElementById("provKpiBookings").innerText = events.length;
       document.getElementById("provKpiPromos").innerText = promos.filter(p => p.active).length;
       document.getElementById("provKpiRevenue").innerText = totalRev.toLocaleString() + " ฿";
 
-      // 3. Courts Interactive Board
+      // รายการก๊วนลูกค้า + ปุ่มกดเป็นสปอนเซอร์ & จอยกลุ่ม
+      document.getElementById("provBookingsList").innerHTML = events.map(ev => {
+        const hostObj = state.db.users.find(u => u.id === ev.hostId) || { name: ev.hostId };
+        const mySponsor = (ev.sponsors || []).find(s => s.providerId === state.currentUser.id);
+        const isJoined = ev.participants.some(p => p.userId === state.currentUser.id);
+
+        return `
+          <div class="p-4 rounded-2xl bg-white border ${mySponsor ? 'border-teal-300 bg-teal-50/30' : 'border-slate-100'} shadow-sm space-y-2.5">
+            <div class="flex justify-between items-start gap-2">
+              <div>
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="font-extrabold text-sm text-slate-900">${ev.title}</span>
+                  <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700">${ev.status}</span>
+                  ${mySponsor ? `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-teal-600 text-white">🤝 สปอนเซอร์แล้ว</span>` : ''}
+                </div>
+                <p class="text-[11px] text-slate-500 mt-0.5">👑 โฮส: ${hostObj.name} • 👥 ${ev.participants.length}/${ev.maxPeople} คน • 🕒 ${ev.dateTime}</p>
+              </div>
+            </div>
+
+            ${mySponsor ? `
+              <div class="p-2.5 rounded-xl bg-teal-100/70 text-teal-900 text-[11px] space-y-0.5">
+                <div>🎟️ โค้ดในห้อง: <b>${mySponsor.promoCode}</b> (ลด ${mySponsor.discountAmount} ฿)</div>
+                <div>🎯 ภารกิจ: <b>${mySponsor.missionTitle}</b> (ทำสำเร็จแล้ว ${(mySponsor.completedUsers || []).length} คน)</div>
+              </div>
+            ` : ''}
+
+            <div class="flex flex-wrap items-center gap-1.5 pt-1">
+              <button onclick="openSponsorModal('${ev.id}', '${ev.title}')" class="btn-sponsor text-white px-3 py-1.5 rounded-xl font-extrabold shadow">
+                🤝 ${mySponsor ? '+ เพิ่มภารกิจ/โค้ดอีก' : 'สปอนเซอร์ & จอยกลุ่ม'}
+              </button>
+              ${ev.status === "Open" ? `<button onclick="providerSetEventStatus('${ev.id}', 'Confirmed')" class="btn-amber text-white px-3 py-1.5 rounded-xl font-extrabold shadow">🎟️ ยืนยันคิว</button>` : ''}
+              ${ev.status === "Confirmed" ? `<button onclick="providerSetEventStatus('${ev.id}', 'InProgress')" class="btn-vibrant text-white px-3 py-1.5 rounded-xl font-extrabold shadow">🔥 เปิดสนาม</button>` : ''}
+              <button onclick="openEventFromProvider('${ev.id}')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-1.5 rounded-xl font-bold">
+                ${isJoined ? '🚪 เข้าห้องที่จอยไว้' : '👀 ดูในห้อง'}
+              </button>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      // Courts Interactive Board
       const statusBadge = {
         Available: { text: "🟢 ว่าง (Available)", bg: "bg-emerald-50 border-emerald-200", pill: "bg-emerald-100 text-emerald-700" },
         Booked: { text: "🔒 จองแล้ว (Booked)", bg: "bg-amber-50 border-amber-200", pill: "bg-amber-100 text-amber-800" },
@@ -1013,31 +1132,9 @@
         `;
       }).join("");
 
-      // 4. Incoming Bookings Queue
-      document.getElementById("provBookingsList").innerHTML = events.map(ev => {
-        const hostObj = state.db.users.find(u => u.id === ev.hostId) || { name: ev.hostId };
-        return `
-          <div class="p-3.5 rounded-2xl bg-white border border-slate-100 shadow-sm flex flex-wrap justify-between items-center gap-2">
-            <div>
-              <div class="flex items-center gap-1.5">
-                <span class="font-extrabold text-slate-900">${ev.title}</span>
-                <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700">${ev.status}</span>
-              </div>
-              <p class="text-[11px] text-slate-500 mt-0.5">👑 โฮส: ${hostObj.name} • 👥 ${ev.participants.length}/${ev.maxPeople} คน • 🕒 ${ev.dateTime}</p>
-            </div>
-            <div class="flex items-center gap-1.5">
-              ${ev.status === "Open" ? `<button onclick="providerSetEventStatus('${ev.id}', 'Confirmed')" class="btn-amber text-white px-3 py-1.5 rounded-xl font-extrabold shadow">🎟️ ยืนยันคิว</button>` : ''}
-              ${ev.status === "Confirmed" ? `<button onclick="providerSetEventStatus('${ev.id}', 'InProgress')" class="btn-vibrant text-white px-3 py-1.5 rounded-xl font-extrabold shadow">🔥 เปิดสนามให้เล่น</button>` : ''}
-              ${ev.status === "InProgress" ? `<button onclick="providerSetEventStatus('${ev.id}', 'Completed')" class="btn-emerald text-white px-3 py-1.5 rounded-xl font-extrabold shadow">🎉 ปิดงาน</button>` : ''}
-              <button onclick="openEventFromProvider('${ev.id}')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1.5 rounded-xl font-bold">ดูห้อง</button>
-            </div>
-          </div>
-        `;
-      }).join("");
-
-      // 5. Promos List
+      // Promos List
       document.getElementById("provPromosList").innerHTML = promos.length === 0
-        ? `<p class="text-slate-400 text-center py-6">ยังไม่มีโปรโมชัน กด "+ สร้างโปรใหม่" เพื่อเรียกลูกค้า!</p>`
+        ? `<p class="text-slate-400 text-center py-6 md:col-span-2">ยังไม่มีโปรโมชันกลาง กด "+ สร้างโปรกลางใหม่" เพื่อเรียกลูกค้า!</p>`
         : promos.map(p => `
           <div class="p-3.5 rounded-2xl border ${p.active ? 'bg-violet-50/70 border-violet-200' : 'bg-slate-50 border-slate-200 opacity-60'} flex justify-between items-center gap-2">
             <div>
@@ -1057,15 +1154,61 @@
         `).join("");
     }
 
+    function openSponsorModal(eventId, eventTitle) {
+      document.getElementById("spTargetEventId").value = eventId;
+      document.getElementById("spTargetEventTitle").innerText = `กลุ่ม: ${eventTitle}`;
+      document.getElementById("spPromoCode").value = "SPONSOR" + Math.floor(10 + Math.random() * 89);
+      document.getElementById("spDiscountAmt").value = 100;
+      document.getElementById("spMissionTitle").value = "เช็กชื่อครบทุกคน & โพสต์รูปบรรยากาศในห้อง";
+      document.getElementById("spMissionReward").value = "รับส่วนลดค่าสนาม 100 ฿ + น้ำดื่มฟรียกก๊วน";
+      document.getElementById("spAlsoJoin").checked = true;
+      openModal("sponsorGroupModal");
+    }
+
+    function openSponsorModalForCurrent() {
+      const ev = state.db.events.find(x => x.id === state.selectedEventId);
+      if (ev) openSponsorModal(ev.id, ev.title);
+    }
+
+    async function submitSponsorGroup() {
+      const eventId = document.getElementById("spTargetEventId").value;
+      const promoCode = document.getElementById("spPromoCode").value.trim();
+      const discountAmount = document.getElementById("spDiscountAmt").value;
+      const missionTitle = document.getElementById("spMissionTitle").value.trim();
+      const missionReward = document.getElementById("spMissionReward").value.trim();
+      const alsoJoin = document.getElementById("spAlsoJoin").checked;
+
+      if (!promoCode || !missionTitle) return showToast("⚠️ กรุณากรอกโค้ดส่วนลดและภารกิจร่วมสนุก");
+
+      state.db = await callAPI({
+        action: "sponsorGroup",
+        eventId,
+        providerId: state.currentUser.id,
+        shopName: state.currentUser.name,
+        promoCode,
+        discountAmount,
+        missionTitle,
+        missionReward,
+        alsoJoin
+      });
+
+      closeModal("sponsorGroupModal");
+      renderNotifications();
+      showToast("🤝 เข้าร่วมและส่งสปอนเซอร์เข้ากลุ่มเรียบร้อยแล้ว!");
+      if (state.selectedEventId) renderEventDetail();
+      else renderProviderHub();
+    }
+
     async function setStoreStatus(storeStatus) {
       state.db = await callAPI({ action: "updateStoreStatus", storeStatus });
       renderNotifications();
       renderProviderHub();
+      showToast("✅ อัปเดตสถานะหน้าร้านเรียบร้อย");
     }
 
     async function submitNewCourt() {
       const name = document.getElementById("newCourtName").value.trim();
-      if (!name) return alert("กรุณาใส่ชื่อคอร์ทหรือโต๊ะ");
+      if (!name) return showToast("⚠️ กรุณาใส่ชื่อคอร์ทหรือโต๊ะ");
       state.db = await callAPI({
         action: "addCourt",
         name,
@@ -1076,6 +1219,7 @@
       closeModal("addCourtModal");
       document.getElementById("newCourtName").value = "";
       renderProviderHub();
+      showToast("✅ เพิ่มคอร์ทใหม่ลง Google Sheet แล้ว");
     }
 
     async function cycleCourtStatus(courtId) {
@@ -1091,13 +1235,15 @@
 
     async function submitNewPromo() {
       const code = document.getElementById("newPromoCode").value.trim();
+      const discountAmount = document.getElementById("newPromoAmount").value || 0;
       const discountText = document.getElementById("newPromoDiscount").value.trim();
       const title = document.getElementById("newPromoTitle").value.trim();
-      if (!code || !discountText || !title) return alert("กรุณากรอกข้อมูลโปรโมชันให้ครบ");
+      if (!code || !discountText || !title) return showToast("⚠️ กรุณากรอกข้อมูลโปรโมชันให้ครบ");
 
       state.db = await callAPI({
         action: "addPromo",
         code,
+        discountAmount,
         discountText,
         title,
         shopName: state.currentUser.name
@@ -1108,6 +1254,7 @@
       document.getElementById("newPromoTitle").value = "";
       renderNotifications();
       renderProviderHub();
+      showToast("🎁 เปิดใช้งานโปรโมชันเรียบร้อย!");
     }
 
     async function togglePromo(promoId) {
@@ -1157,10 +1304,20 @@
     }
 
     // ==========================================
-    // 4. EVENTS, USER PROMOS & HOST CONTROLS
+    // 4. EVENTS, FILTERS & SPONSOR MISSIONS
     // ==========================================
+    function setEventFilter(flt) {
+      state.eventFilter = flt;
+      ["ALL", "Trip", "Sport", "SPONSORED"].forEach(k => {
+        const btn = document.getElementById(`flt-${k}`);
+        btn.className = k === flt
+          ? "px-3.5 py-1.5 rounded-full font-extrabold bg-violet-600 text-white shadow"
+          : "px-3.5 py-1.5 rounded-full font-bold bg-white text-slate-600 hover:bg-violet-50";
+      });
+      renderEventsGrid();
+    }
+
     function renderEventsGrid() {
-      // แสดงแถบโปรโมชันจากร้านค้าให้ลูกค้าเห็น
       const activePromos = (state.db.promos || []).filter(p => p.active);
       const st = state.db.settings?.storeStatus || "Open";
       const stMap = {
@@ -1186,11 +1343,14 @@
         </div>
       `).join("");
 
-      // แสดงการ์ดกิจกรรม
       const grid = document.getElementById("eventsGrid");
-      const events = state.db.events || [];
+      let events = state.db.events || [];
+      if (state.eventFilter === "Trip") events = events.filter(e => e.type === "Trip");
+      if (state.eventFilter === "Sport") events = events.filter(e => e.type === "Sport");
+      if (state.eventFilter === "SPONSORED") events = events.filter(e => (e.sponsors || []).length > 0);
+
       if (events.length === 0) {
-        grid.innerHTML = `<div class="md:col-span-2 glass-panel rounded-3xl p-10 text-center text-sm text-slate-500">ยังไม่มีกิจกรรม กด "+ สร้างทริป / เปิดตี้ใหม่" ได้เลย!</div>`;
+        grid.innerHTML = `<div class="md:col-span-2 glass-panel rounded-3xl p-10 text-center text-sm text-slate-500">ไม่พบกิจกรรมในหมวดหมู่นี้</div>`;
         return;
       }
 
@@ -1198,6 +1358,7 @@
         const isTrip = ev.type === "Trip";
         const isHost = ev.hostId === state.currentUser.id;
         const hostObj = state.db.users.find(u => u.id === ev.hostId) || { name: "Host" };
+        const evSponsors = ev.sponsors || [];
         const statusColors = {
           Open: "bg-cyan-100 text-cyan-800",
           Confirmed: "bg-amber-100 text-amber-800",
@@ -1211,11 +1372,12 @@
               ${isTrip ? '✈️' : '🏸'}
             </div>
             <div class="p-5">
-              <div class="flex justify-between items-center mb-2">
-                <div class="flex items-center gap-1.5">
+              <div class="flex justify-between items-center mb-2 gap-1 flex-wrap">
+                <div class="flex items-center gap-1.5 flex-wrap">
                   <span class="text-xs font-extrabold px-2.5 py-0.5 rounded-full ${isTrip ? 'bg-indigo-100 text-indigo-700' : 'bg-pink-100 text-pink-700'}">
                     ${isTrip ? '✈️ ทริปเที่ยว' : '🏸 กีฬา/กิจกรรม'}
                   </span>
+                  ${evSponsors.length > 0 ? `<span class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-teal-600 text-white">🤝 มีสปอนเซอร์ (${evSponsors.length})</span>` : ''}
                   ${isHost ? `<span class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-amber-300 text-slate-900">👑 คุณเป็น Host</span>` : ''}
                 </div>
                 <div class="flex items-center gap-1.5">
@@ -1238,12 +1400,12 @@
 
     function copyPromoCode(code) {
       navigator.clipboard?.writeText(code);
-      alert(`🎉 คัดลอกโค้ดส่วนลด "${code}" เรียบร้อยแล้ว! แจ้งโค้ดนี้กับร้านค้าหน้างานได้เลย`);
+      showToast(`📋 คัดลอกโค้ดส่วนลด "${code}" เรียบร้อยแล้ว!`);
     }
 
     async function submitNewEvent() {
       const title = document.getElementById("newEvTitle").value.trim();
-      if (!title) return alert("กรุณาใส่ชื่อกิจกรรม");
+      if (!title) return showToast("⚠️ กรุณาใส่ชื่อกิจกรรม");
       const enabledModules = Array.from(document.querySelectorAll(".create-mod-cb:checked")).map(cb => cb.value);
 
       state.db = await callAPI({
@@ -1260,6 +1422,7 @@
       document.getElementById("newEvTitle").value = "";
       renderNotifications();
       renderEventsGrid();
+      showToast("🚀 สร้างห้องกิจกรรมใหม่สำเร็จ!");
     }
 
     async function deleteEventById(eventId, title) {
@@ -1313,8 +1476,10 @@
       if (!ev) return;
 
       const isHost = isCurrentUserHost(ev);
+      const isProvider = state.currentUser.role === "Provider" || state.currentUser.role === "Admin";
       const hostObj = state.db.users.find(u => u.id === ev.hostId) || { name: ev.hostId };
 
+      document.getElementById("btnProviderSponsorThis").classList.toggle("hidden", !isProvider);
       document.getElementById("btnDeleteEvent").classList.toggle("hidden", !isHost);
       document.getElementById("btnConfigModules").classList.toggle("hidden", !isHost);
 
@@ -1339,7 +1504,7 @@
       });
 
       const actionArea = document.getElementById("statusActionArea");
-      const canAdvance = isHost || state.currentUser.role === "Provider" || state.currentUser.role === "Admin";
+      const canAdvance = isHost || isProvider;
       if (canAdvance && currentIdx < steps.length - 1) {
         const nextStatus = steps[currentIdx + 1];
         actionArea.innerHTML = `<button onclick="advanceStatus('${nextStatus}')" class="btn-vibrant text-white text-xs font-extrabold px-4 py-2.5 rounded-xl shadow-lg">ไปขั้นตอนถัดไป (${nextStatus}) ➔</button>`;
@@ -1349,21 +1514,28 @@
         actionArea.innerHTML = `<span class="text-xs font-extrabold text-emerald-600 bg-emerald-50 px-3 py-1.5 rounded-xl border border-emerald-200">✅ เสร็จสมบูรณ์ทุกขั้นตอน</span>`;
       }
 
+      // Render Sponsor & Group Missions
+      renderEventSponsors(ev);
+
+      // Render Stage 2 & 3 Modules
       renderStageModules(ev);
 
+      // Members List (แสดงป้าย Official Sponsor ให้ร้านค้าที่จอยกลุ่ม)
       const isJoined = ev.participants.some(p => p.userId === state.currentUser.id);
       document.getElementById("btnJoinSelf").classList.toggle("hidden", isJoined);
       document.getElementById("btnInviteFriend").classList.toggle("hidden", !isHost);
-      document.getElementById("hostMemberHint").innerText = isHost ? "👑 คุณเป็น Host: ดึงเพื่อนเข้าห้อง หรือเตะสมาชิกออกได้" : "สมาชิกที่เข้าร่วมกิจกรรม";
 
+      const sponsorProviderIds = (ev.sponsors || []).map(s => s.providerId);
       document.getElementById("detMembersList").innerHTML = ev.participants.map(p => {
         const u = state.db.users.find(x => x.id === p.userId) || { name: p.userId, role: "User" };
         const isMemberHost = p.userId === ev.hostId;
+        const isMemberSponsor = sponsorProviderIds.includes(p.userId) || u.role === "Provider";
         return `
           <div class="py-2.5 flex justify-between items-center gap-2">
-            <div>
+            <div class="flex items-center gap-1.5 flex-wrap">
               <span class="font-bold text-slate-800">${u.name}</span>
-              ${isMemberHost ? `<span class="text-[10px] ml-1 px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-extrabold">👑 Host</span>` : ''}
+              ${isMemberHost ? `<span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-extrabold">👑 Host</span>` : ''}
+              ${isMemberSponsor ? `<span class="text-[10px] px-2 py-0.5 rounded-full bg-teal-600 text-white font-extrabold">🤝 Official Sponsor</span>` : ''}
             </div>
             <div class="flex items-center gap-1.5">
               <button onclick="toggleCheckIn('${p.userId}')" class="px-2.5 py-1 rounded-xl text-[11px] font-bold transition ${p.checkedIn ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-500 hover:bg-slate-200'}">
@@ -1390,6 +1562,63 @@
         `).join("");
 
       renderExpensesAndSettlement(ev, isHost);
+    }
+
+    function renderEventSponsors(ev) {
+      const sponsors = ev.sponsors || [];
+      document.getElementById("zone-sponsors").classList.toggle("hidden", sponsors.length === 0);
+      if (sponsors.length === 0) return;
+
+      document.getElementById("detSponsorsList").innerHTML = sponsors.map(sp => {
+        const doneUsers = sp.completedUsers || [];
+        const isDoneByMe = doneUsers.includes(state.currentUser.id);
+        const isMySponsor = sp.providerId === state.currentUser.id;
+
+        return `
+          <div class="bg-gradient-to-br from-teal-600 via-emerald-600 to-cyan-700 text-white p-5 rounded-3xl shadow-xl relative overflow-hidden space-y-3">
+            <div class="flex justify-between items-start gap-2">
+              <div>
+                <span class="text-[10px] font-extrabold uppercase tracking-wider bg-black/25 px-2.5 py-0.5 rounded-full">🏪 SPONSORED BY</span>
+                <h4 class="font-extrabold text-lg mt-1">${sp.shopName}</h4>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button onclick="copyPromoCode('${sp.promoCode}')" class="bg-amber-300 hover:bg-amber-200 text-slate-950 font-mono font-extrabold text-xs px-3 py-1.5 rounded-xl shadow">
+                  🎟️ ${sp.promoCode} (-${sp.discountAmount}฿)
+                </button>
+                ${isMySponsor ? `<button onclick="deleteSponsor('${sp.id}')" class="bg-black/25 hover:bg-rose-500 text-white p-1.5 rounded-xl text-xs">🗑️</button>` : ''}
+              </div>
+            </div>
+
+            <div class="bg-white/15 backdrop-blur-sm p-3.5 rounded-2xl border border-white/20 space-y-1.5 text-xs">
+              <div class="font-extrabold text-amber-200">🎯 ภารกิจร่วมสนุก: ${sp.missionTitle}</div>
+              <div class="text-white/95">🎁 รางวัล: <b>${sp.missionReward}</b></div>
+              <div class="pt-2 flex flex-wrap justify-between items-center gap-2 border-t border-white/15">
+                <span class="text-[11px] text-teal-100">ผู้ทำภารกิจสำเร็จแล้ว: <b>${doneUsers.length}/${ev.participants.length} คน</b></span>
+                <button onclick="toggleSponsorMission('${sp.id}')" class="px-3.5 py-1.5 rounded-xl font-extrabold text-xs shadow transition ${isDoneByMe ? 'bg-white text-emerald-700' : 'bg-amber-400 hover:bg-amber-300 text-slate-950'}">
+                  ${isDoneByMe ? '✅ ทำภารกิจสำเร็จแล้ว (+1 แต้ม)' : '🙋‍♂️ กดยืนยันทำภารกิจสำเร็จ!'}
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function toggleSponsorMission(sponsorId) {
+      state.db = await callAPI({
+        action: "completeSponsorMission",
+        sponsorId,
+        userId: state.currentUser.id
+      });
+      renderNotifications();
+      renderEventDetail();
+      showToast("🎯 อัปเดตสถานะภารกิจสปอนเซอร์เรียบร้อย!");
+    }
+
+    async function deleteSponsor(sponsorId) {
+      if (!confirm("ต้องการยกเลิกสปอนเซอร์รายการนี้ใช่หรือไม่?")) return;
+      state.db = await callAPI({ action: "deleteSponsor", sponsorId });
+      renderEventDetail();
     }
 
     // ==========================================
@@ -1572,7 +1801,7 @@
     async function submitMemory() {
       const caption = document.getElementById("memCaptionInput").value.trim();
       const fileInput = document.getElementById("memPhotoInput");
-      if (!caption && fileInput.files.length === 0) return alert("กรุณาพิมพ์แคปชันหรือเลือกรูปภาพ");
+      if (!caption && fileInput.files.length === 0) return showToast("⚠️ กรุณาพิมพ์แคปชันหรือเลือกรูปภาพ");
 
       let imgData = "";
       if (fileInput.files.length > 0) imgData = await compressImage(fileInput.files[0]);
@@ -1606,7 +1835,7 @@
     }
 
     // ==========================================
-    // 6. HOST CONTROLS & EXPENSE SPLITTING
+    // 6. HOST CONTROLS & EXPENSE SPLITTING (WITH PROMO DISCOUNT)
     // ==========================================
     function openEditMaxModal(currentMax) {
       document.getElementById("inputNewMaxPeople").value = currentMax;
@@ -1615,7 +1844,7 @@
 
     async function submitNewMaxPeople() {
       const maxPeople = Number(document.getElementById("inputNewMaxPeople").value);
-      if (maxPeople < 1) return alert("จำนวนคนต้องมากกว่า 0");
+      if (maxPeople < 1) return showToast("⚠️ จำนวนคนต้องมากกว่า 0");
       state.db = await callAPI({ action: "updateMaxPeople", eventId: state.selectedEventId, maxPeople });
       closeModal("editMaxModal");
       renderNotifications();
@@ -1643,7 +1872,7 @@
 
     async function submitInviteMembers() {
       const userIds = Array.from(document.querySelectorAll(".invite-cb:checked")).map(cb => cb.value);
-      if (userIds.length === 0) return alert("กรุณาเลือกเพื่อนอย่างน้อย 1 คน");
+      if (userIds.length === 0) return showToast("⚠️ กรุณาเลือกเพื่อนอย่างน้อย 1 คน");
       state.db = await callAPI({ action: "inviteMembers", eventId: state.selectedEventId, userIds });
       closeModal("inviteModal");
       renderNotifications();
@@ -1764,6 +1993,11 @@
       const ev = state.db.events.find(x => x.id === state.selectedEventId);
       const members = ev.participants.map(p => state.db.users.find(u => u.id === p.userId) || { id: p.userId, name: p.userId });
 
+      // Populate Promo Codes from Event Sponsors + Active Store Promos
+      const spCodes = (ev.sponsors || []).filter(s => s.discountAmount > 0).map(s => `<option value="${s.discountAmount}" data-code="${s.promoCode}">🤝 [สปอนเซอร์ห้อง] ${s.promoCode} - ลด ${s.discountAmount} ฿ (${s.shopName})</option>`);
+      const prCodes = (state.db.promos || []).filter(p => p.active && p.discountAmount > 0).map(p => `<option value="${p.discountAmount}" data-code="${p.code}">🎁 [โปรร้านค้า] ${p.code} - ลด ${p.discountAmount} ฿ (${p.shopName})</option>`);
+      document.getElementById("exPromoSelect").innerHTML = `<option value="0">-- ไม่ใช้โค้ดส่วนลด --</option>` + spCodes.join("") + prCodes.join("");
+
       document.getElementById("exPaidBy").innerHTML = members.map(m => `<option value="${m.id}">${m.name}</option>`).join("");
       document.getElementById("equalCheckboxes").innerHTML = members.map(m => `
         <label class="flex items-center gap-2 bg-white p-2.5 rounded-xl border border-violet-100 text-xs font-bold cursor-pointer">
@@ -1814,14 +2048,22 @@
     }
 
     async function submitExpense() {
-      const title = document.getElementById("exTitle").value.trim();
-      if (!title) return alert("กรุณาใส่ชื่อบิล");
+      let title = document.getElementById("exTitle").value.trim();
+      if (!title) return showToast("⚠️ กรุณาใส่ชื่อบิล");
+
+      const promoSel = document.getElementById("exPromoSelect");
+      const discountAmt = Number(promoSel.value || 0);
+      const promoCode = promoSel.options[promoSel.selectedIndex]?.dataset?.code || "";
+      if (discountAmt > 0 && promoCode) {
+        title += ` [ใช้โค้ด ${promoCode} ลด ${discountAmt}฿]`;
+      }
 
       let totalAmount = 0, details = [];
       if (state.splitMode === "Equal") {
-        totalAmount = Number(document.getElementById("exEqualAmt").value);
+        const rawAmt = Number(document.getElementById("exEqualAmt").value);
         const users = Array.from(document.querySelectorAll(".eq-cb:checked")).map(c => c.value);
-        if (totalAmount <= 0 || users.length === 0) return alert("กรุณากรอกยอดเงินและเลือกคนหาร");
+        if (rawAmt <= 0 || users.length === 0) return showToast("⚠️ กรุณากรอกยอดเงินและเลือกคนหาร");
+        totalAmount = Math.max(0, rawAmt - discountAmt);
         details.push({ name: title + " (หารเท่า)", amount: totalAmount, assignedUsers: users });
       } else {
         for (let i = 1; i <= state.itemCounter; i++) {
@@ -1835,13 +2077,19 @@
             totalAmount += amt;
           }
         }
-        if (details.length === 0) return alert("กรุณาเพิ่มรายการอย่างน้อย 1 รายการ");
+        if (details.length === 0) return showToast("⚠️ กรุณาเพิ่มรายการอย่างน้อย 1 รายการ");
+        if (discountAmt > 0) {
+          totalAmount = Math.max(0, totalAmount - discountAmt);
+          details[0].amount = Math.max(0, details[0].amount - discountAmt);
+          details[0].name += ` (หักส่วนลด ${discountAmt}฿)`;
+        }
       }
 
       state.db = await callAPI({ action: "addExpense", eventId: state.selectedEventId, title, totalAmount, paidBy: document.getElementById("exPaidBy").value, splitType: state.splitMode, details });
       closeModal("expenseModal");
       renderNotifications();
       renderEventDetail();
+      showToast("💸 บันทึกบิลหารเงินเรียบร้อย!");
     }
 
     // ==========================================
@@ -1909,20 +2157,20 @@
     async function changeRole(userId, newRole) {
       state.db = await callAPI({ action: "changeUserRole", userId, newRole });
       renderAdminPanel();
-      alert("✅ อัปเดตสิทธิ์ผู้ใช้งานเรียบร้อยแล้ว");
+      showToast("✅ อัปเดตสิทธิ์ผู้ใช้งานเรียบร้อยแล้ว");
     }
 
     async function saveWebhookUrl() {
       const webhookUrl = document.getElementById("adminWebhookInput").value.trim();
       state.db = await callAPI({ action: "saveWebhook", webhookUrl });
-      alert("✅ บันทึกลิงก์แจ้งเตือน Webhook เรียบร้อยแล้ว");
+      showToast("✅ บันทึกลิงก์แจ้งเตือน Webhook เรียบร้อยแล้ว");
     }
 
     async function resetDemo() {
       if (!confirm("ต้องการรีเซ็ตข้อมูลทั้งหมดกลับเป็นค่าเริ่มต้นใช่หรือไม่?")) return;
       state.db = await callAPI({ action: "resetDemoData" });
       renderAdminPanel();
-      alert("✅ รีเซ็ตข้อมูลเรียบร้อยแล้ว");
+      showToast("✅ รีเซ็ตข้อมูลเรียบร้อยแล้ว");
     }
   </script>
 </body>
